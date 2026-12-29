@@ -1511,5 +1511,52 @@ button:focus-visible,a:focus-visible,[role=button]:focus-visible{outline:2px sol
  document.addEventListener('visibilitychange',()=>{document.documentElement.classList.toggle('hza-tab-hidden',document.hidden)});
 })();
 </script>
+<style id="hza-immersive-upgrade">
+/* Restored deep-green HZA atmosphere with layered aurora, grid and interactive light */
+html{background:#060b0e}
+body{position:relative;isolation:isolate;min-height:100vh;background:radial-gradient(ellipse at 50% -18%,#214b35 0%,#10271f 26%,#09140f 52%,#060b0e 78%) fixed!important}
+body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 12% 22%,#42b87518,transparent 34%),radial-gradient(ellipse at 88% 68%,#167c5b16,transparent 38%),linear-gradient(#9df5ba08 1px,transparent 1px),linear-gradient(90deg,#9df5ba08 1px,transparent 1px);background-size:auto,auto,52px 52px,52px 52px;mask-image:linear-gradient(to bottom,#000 0%,#000 65%,transparent 100%)}
+body.light{background:radial-gradient(ellipse at 50% -18%,#d2efdb 0%,#e8f2eb 42%,#eef2f6 78%) fixed!important}
+body.light:before{background:radial-gradient(ellipse at 12% 22%,#39a96812,transparent 34%),linear-gradient(#27784c0b 1px,transparent 1px),linear-gradient(90deg,#27784c0b 1px,transparent 1px);background-size:auto,52px 52px,52px 52px}
+#hza-ambient{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.85}
+body>:not(#hza-ambient){position:relative;z-index:1}
+body:after{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none;background:conic-gradient(from 40deg at 50% 40%,transparent,#43d58a0b,transparent,#4a9dff08,transparent);filter:blur(65px);animation:hza-aurora-drift 24s ease-in-out infinite alternate}
+@keyframes hza-aurora-drift{0%{transform:translate3d(-3%,1%,0) rotate(-8deg) scale(.95)}100%{transform:translate3d(3%,-2%,0) rotate(9deg) scale(1.08)}}
+#hza-scroll-progress{position:fixed;z-index:100010;top:0;left:0;height:2px;width:0;background:linear-gradient(90deg,#4edb91,#c0ff9a);box-shadow:0 0 12px #70f2a7;pointer-events:none}
+.hza-quick-dock{position:fixed;z-index:100005;right:20px;bottom:20px;display:flex;gap:7px;padding:7px;border:1px solid #80dca52b;border-radius:15px;background:#09140fe8;box-shadow:0 12px 38px #0007;backdrop-filter:blur(18px);transition:transform .25s,opacity .25s}
+.hza-quick-dock button{width:42px;height:42px;border:1px solid #9be9b52b;border-radius:10px;background:linear-gradient(145deg,#1c3429,#0d1b15);color:#c9f7d6;font:17px "DM Mono",monospace;cursor:pointer;transition:transform .2s,border-color .2s,background .2s}
+.hza-quick-dock button:hover{transform:translateY(-4px);border-color:#8ce7a2;background:#244b35}
+.hza-quick-dock button[aria-pressed=true]{background:#8ce7a2;color:#07140c;border-color:#8ce7a2}
+.hza-dock-tip{position:absolute;right:0;bottom:calc(100% + 9px);padding:7px 10px;border:1px solid #ffffff20;border-radius:8px;background:#09140f;color:#d7f4df;font:9px "DM Mono",monospace;white-space:nowrap;opacity:0;transform:translateY(5px);transition:.2s;pointer-events:none}
+.hza-quick-dock:focus-within .hza-dock-tip,.hza-quick-dock:hover .hza-dock-tip{opacity:1;transform:none}
+body.hza-focus .topbar,body.hza-focus .arcade-dashboard,body.hza-focus .arcade-achievements,body.hza-focus .featured-games{opacity:.12;filter:blur(3px);pointer-events:none;transition:opacity .3s,filter .3s}
+body.hza-focus #games{padding-top:18px}
+body.hza-focus .hza-quick-dock{opacity:.45}
+#games-grid .game{animation:hza-card-arrive .65s both;animation-delay:calc(var(--card-index,0)*45ms)}
+@keyframes hza-card-arrive{from{opacity:0;transform:perspective(1000px) translateY(22px) scale(.975)}to{opacity:1;transform:perspective(1000px) translateY(0) scale(1)}}
+#games-grid .game:nth-child(1){--card-index:0}#games-grid .game:nth-child(2){--card-index:1}#games-grid .game:nth-child(3){--card-index:2}#games-grid .game:nth-child(4){--card-index:3}#games-grid .game:nth-child(5){--card-index:4}#games-grid .game:nth-child(6){--card-index:5}#games-grid .game:nth-child(7){--card-index:6}#games-grid .game:nth-child(8){--card-index:7}#games-grid .game:nth-child(9){--card-index:8}#games-grid .game:nth-child(10){--card-index:9}#games-grid .game:nth-child(11){--card-index:10}
+@media(max-width:650px){.hza-quick-dock{right:12px;bottom:12px}.hza-quick-dock button{width:39px;height:39px}}
+@media(prefers-reduced-motion:reduce){body:after{animation:none!important}#games-grid .game{animation:none!important}.hza-quick-dock button{transition:none!important}}
+</style>
+<canvas id="hza-ambient" aria-hidden="true"></canvas><div id="hza-scroll-progress" aria-hidden="true"></div><div class="hza-quick-dock" aria-label="Arcade quick controls"><span class="hza-dock-tip">Quick controls · / search · Esc exit focus</span><button type="button" id="hza-focus-toggle" aria-label="Toggle focus mode" aria-pressed="false" title="Focus mode">◎</button><button type="button" id="hza-effects-toggle" aria-label="Toggle animated background" aria-pressed="true" title="Toggle background effects">✧</button><button type="button" id="hza-top" aria-label="Back to top" title="Back to top">↑</button></div>
+<script id="hza-immersive-interactions">
+(()=>{
+ const $=s=>document.querySelector(s), reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const canvas=$('#hza-ambient'),ctx=canvas?.getContext('2d'),progress=$('#hza-scroll-progress');
+ let w=0,h=0,dpr=1,raf=0,enabled=!reduce,mouse={x:-9999,y:-9999},dots=[],pulses=[];
+ const resize=()=>{if(!canvas||!ctx)return;dpr=Math.min(devicePixelRatio||1,1.6);w=innerWidth;h=innerHeight;canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);canvas.style.width=w+'px';canvas.style.height=h+'px';ctx.setTransform(dpr,0,0,dpr,0,0);const n=Math.min(75,Math.floor(w*h/19000));dots=Array.from({length:n},()=>({x:Math.random()*w,y:Math.random()*h,r:.5+Math.random()*1.4,v:.08+Math.random()*.22,p:Math.random()*6.28}))};
+ const draw=()=>{raf=0;if(!enabled||!ctx)return;ctx.clearRect(0,0,w,h);const light=document.body.classList.contains('light');for(const p of dots){p.p+=.012;p.y-=p.v;if(p.y<-4)p.y=h+4;const dx=p.x-mouse.x,dy=p.y-mouse.y,dist=Math.hypot(dx,dy),near=dist<145;ctx.beginPath();ctx.arc(p.x+(near?dx/dist*-7:0),p.y+(near?dy/dist*-7:0),p.r+(near?1:0),0,Math.PI*2);ctx.fillStyle=light?'rgba(29,130,76,'+(.13+Math.sin(p.p)*.07)+')':'rgba(143,239,174,'+(.2+Math.sin(p.p)*.12)+')';ctx.fill()}pulses=pulses.filter(p=>p.t<1);for(const p of pulses){p.t+=.025;ctx.beginPath();ctx.arc(p.x,p.y,8+p.t*85,0,Math.PI*2);ctx.strokeStyle='rgba(140,231,162,'+(1-p.t)*.32+')';ctx.lineWidth=1.5;ctx.stroke()}raf=requestAnimationFrame(draw)};
+ const start=()=>{if(enabled&&!raf)raf=requestAnimationFrame(draw)};
+ resize();start();addEventListener('resize',()=>{resize();start()},{passive:true});
+ addEventListener('pointermove',e=>{mouse.x=e.clientX;mouse.y=e.clientY},{passive:true});
+ addEventListener('pointerdown',e=>{if(enabled&&e.isPrimary){pulses.push({x:e.clientX,y:e.clientY,t:0});start()}},{passive:true});
+ addEventListener('scroll',()=>{const max=document.documentElement.scrollHeight-innerHeight,p=max>0?scrollY/max*100:0;if(progress)progress.style.width=p+'%'},{passive:true});
+ $('#hza-focus-toggle')?.addEventListener('click',e=>{const on=document.body.classList.toggle('hza-focus');e.currentTarget.setAttribute('aria-pressed',String(on));e.currentTarget.title=on?'Exit focus mode':'Focus mode';if(on)$('#games')?.scrollIntoView({behavior:reduce?'auto':'smooth',block:'start'})});
+ $('#hza-effects-toggle')?.addEventListener('click',e=>{enabled=!enabled;e.currentTarget.setAttribute('aria-pressed',String(enabled));e.currentTarget.textContent=enabled?'✧':'◇';canvas.style.opacity=enabled?'.85':'0';if(enabled)start();else if(raf){cancelAnimationFrame(raf);raf=0}});
+ $('#hza-top')?.addEventListener('click',()=>scrollTo({top:0,behavior:reduce?'auto':'smooth'}));
+ addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('hza-focus')){$('#hza-focus-toggle')?.click();return}const t=e.target;if(e.key==='/'&&!e.ctrlKey&&!e.metaKey&&!['INPUT','TEXTAREA'].includes(t?.tagName)&&!t?.isContentEditable){e.preventDefault();$('#game-search')?.focus()}});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden&&raf){cancelAnimationFrame(raf);raf=0}else start()});
+})();
+</script>
 </body>
 </html>
