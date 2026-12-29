@@ -713,7 +713,7 @@ function turboCircuit(){
   steer+=( (keys.left?1:0)-(keys.right?1:0))*dt*8;steer*=Math.pow(.035,dt);player.position.x=Math.max(-5.25,Math.min(5.25,player.position.x+steer*speed*.013*dt));player.rotation.z=-steer*.11;player.position.y=Math.sin(t*.008)*.018;
   const flow=speed*dt*.16;roadMarks.forEach(m=>{m.position.z+=flow*1.8;if(m.position.z>15)m.position.z-=240});
   buildings.forEach(o=>{o.b.position.z+=flow;if(o.b.position.z>18)o.b.position.z-=304});
-  traffic.forEach(v=>{v.z+=flow*(1.12-v.pace*.2);v.car.position.z=v.z;if(v.z>12){scene.remove(v.car);v.z=-180-Math.random()*70;v.x=[-4.3,-2.15,0,2.15,4.3][Math.floor(Math.random()*5)];v.car.position.set(v.x,0,v.z);scene.add(v.car)}if(Math.abs(v.z-3)<3.2&&Math.abs(v.x-player.position.x)<1.65){endRace();return}});
+  traffic.forEach(v=>{v.z+=flow*(1.12-v.pace*.2);v.car.position.z=v.z;if(v.z>12){scene.remove(v.car);v.z=-180-Math.random()*70;v.x=[-4.3,-2.15,0,2.15,4.3][Math.floor(Math.random()*5)];v.car.position.set(v.x,0,v.z);scene.add(v.car)}if(Math.abs(v.z-3)<3.2&&Math.abs(v.x-player.position.x)<1.65){endRace();return}});if(!running)return;
   camera.position.x+=(player.position.x*.42-camera.position.x)*dt*2.8;camera.position.y=5.2+Math.sin(t*.001)*.08;camera.lookAt(player.position.x*.22,1,-9);
   renderer.render(scene,camera);status('#nr-speed',String(Math.round(speed)).padStart(3,'0'));status('#nr-distance',distance.toFixed(2));status('#nr-best',best.toFixed(1));raf=requestAnimationFrame(frame)
  }
@@ -721,8 +721,8 @@ function turboCircuit(){
  function keydown(e){if(['ArrowLeft','ArrowRight','ArrowUp',' ','a','d','A','D','w','W'].includes(e.key)){e.preventDefault();if(e.key==='ArrowLeft'||e.key.toLowerCase()==='a')keys.left=true;if(e.key==='ArrowRight'||e.key.toLowerCase()==='d')keys.right=true;if(e.key==='ArrowUp'||e.key.toLowerCase()==='w')keys.gas=true;if(e.key===' ')keys.boost=true}}
  function keyup(e){if(e.key==='ArrowLeft'||e.key.toLowerCase()==='a')keys.left=false;if(e.key==='ArrowRight'||e.key.toLowerCase()==='d')keys.right=false;if(e.key==='ArrowUp'||e.key.toLowerCase()==='w')keys.gas=false;if(e.key===' ')keys.boost=false}
  function hold(id,k){const el=$(id);el.addEventListener('pointerdown',e=>{e.preventDefault();el.setPointerCapture(e.pointerId);keys[k]=true});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>el.addEventListener(ev,()=>keys[k]=false))}
- hold('#nr-left','left');hold('#nr-right','right');hold('#nr-nitro','boost');hold('#nr-start','gas');
- $('#nr-start').addEventListener('click',begin);
+ hold('#nr-left','left');hold('#nr-right','right');hold('#nr-nitro','boost');
+ $('#nr-start').addEventListener('click',()=>{if(paused){paused=false;overlay.classList.add('hidden');$('#nr-pause').textContent='Ⅱ PAUSE';last=performance.now();raf=requestAnimationFrame(frame)}else begin()});
  $('#nr-pause').onclick=()=>{if(!running)return;paused=!paused;$('#nr-pause').textContent=paused?'▶ RESUME':'Ⅱ PAUSE';if(paused){cancelAnimationFrame(raf);overlay.classList.remove('hidden');$('#nr-title').innerHTML='RACE<br><i>PAUSED</i>';$('#nr-sub').textContent='TAKE A BREATH. THE ROAD IS WAITING.';$('#nr-start').textContent='RESUME RACE ↗'}else{overlay.classList.add('hidden');last=performance.now();raf=requestAnimationFrame(frame)}};
  $('#nr-full').onclick=()=>{const el=modal;if(!document.fullscreenElement)el.requestFullscreen?.().catch(()=>{});else document.exitFullscreen?.()};
  document.addEventListener('keydown',keydown);document.addEventListener('keyup',keyup);
