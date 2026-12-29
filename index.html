@@ -756,5 +756,49 @@ document.addEventListener('keydown',key);document.addEventListener('keyup',up);c
 })();
 
 </script>
+<style>
+
+/* HZA Arcade 4.0 — full arcade storefront polish */
+.arcade-spotlight{position:relative;display:grid;grid-template-columns:1.15fr .85fr;gap:24px;align-items:center;overflow:hidden;margin:0 0 22px;padding:25px 28px;border:1px solid #426448;border-radius:17px;background:radial-gradient(ellipse at 82% 35%,#4a9a5530,transparent 48%),linear-gradient(120deg,#17291c,#0b130e 75%);box-shadow:0 18px 55px #0003}
+.arcade-spotlight:after{content:"";position:absolute;width:260px;height:260px;right:8%;top:-110px;border:1px solid #a4f47b20;border-radius:50%;box-shadow:0 0 0 25px #a4f47b08,0 0 0 55px #a4f47b05;pointer-events:none}
+.spot-copy{position:relative;z-index:1}.spot-kicker{font:10px "DM Mono",monospace;letter-spacing:1.8px;color:var(--green)}.spot-copy h3{font-size:clamp(23px,3vw,34px);letter-spacing:-1.5px;line-height:1.15;margin:10px 0 7px}.spot-copy p{font-size:12px;color:#a8b9aa;margin:0;max-width:440px}.spot-play{margin-top:17px;border:0;border-radius:8px;background:var(--green);color:#0a140c;padding:11px 15px;font-size:11px;font-weight:800;transition:.2s}.spot-play:hover{transform:translateY(-3px);box-shadow:0 8px 24px #a4f47b25}.spot-art{height:145px;display:grid;place-items:center;position:relative;z-index:1}.spot-art span{font:700 clamp(65px,9vw,105px) "DM Mono",monospace;color:var(--green);text-shadow:0 0 35px #a4f47b55;animation:spot-float 4s ease-in-out infinite}.spot-art:before,.spot-art:after{content:"";position:absolute;width:130px;height:130px;border:1px solid #a4f47b35;border-radius:28px;transform:rotate(24deg);animation:spot-rotate 18s linear infinite}.spot-art:after{width:95px;height:95px;border-color:#a4f47b22;transform:rotate(65deg);animation-direction:reverse}@keyframes spot-float{50%{transform:translateY(-9px) scale(1.04)}}@keyframes spot-rotate{to{transform:rotate(384deg)}}
+.game{min-height:215px;padding:0;overflow:hidden}.game-cover{height:105px;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;border-bottom:1px solid #ffffff10;background:radial-gradient(circle at 50% 60%,var(--cover-glow,#55c87935),transparent 58%),linear-gradient(135deg,var(--cover-a,#16251a),#0a100c 78%)}.game-cover:before{content:"";position:absolute;width:135px;height:135px;border:1px solid #a4f47b24;border-radius:35px;transform:rotate(35deg);transition:transform .5s,border-color .3s}.game-cover:after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 20%,#ffffff08 45%,transparent 68%);transform:translateX(-110%);transition:transform .7s}.game:hover .game-cover:before{transform:rotate(55deg) scale(1.12);border-color:#a4f47b65}.game:hover .game-cover:after{transform:translateX(110%)}.game-cover .symbol{position:relative;z-index:1;margin:0;font-size:38px;letter-spacing:-2px;text-shadow:0 0 24px #a4f47b55}.game-cover .game-index{position:absolute;left:13px;top:12px;color:#a4f47b99;font:9px "DM Mono",monospace;letter-spacing:1px}.game-cover .game-genre{position:absolute;right:12px;bottom:10px;color:#a8b9aa;font:8px "DM Mono",monospace;letter-spacing:1px;text-transform:uppercase}.game-info{padding:15px 17px 16px;display:flex;flex-direction:column;flex:1;min-height:110px}.game-info h3{font-size:15px}.game-info p{min-height:34px}.game-info button{padding-top:14px}.game-favourite{top:116px;right:12px}.game.is-favourite .symbol:after{display:none}.game .game-favourite.active{box-shadow:0 0 15px #a4f47b20}.game[hidden]{display:none!important}
+.arcade-toolbar-label{font:9px "DM Mono",monospace;color:#788a7c;letter-spacing:1px;margin-right:4px}
+body.light .arcade-spotlight{background:radial-gradient(ellipse at 82% 35%,#4a9a5520,transparent 48%),linear-gradient(120deg,#e5f1e6,#f7faf7)}body.light .spot-copy p{color:#536457}body.light .game-cover{background:radial-gradient(circle at 50% 60%,#55c87925,transparent 58%),linear-gradient(135deg,#e3eee4,#cdddcf)}
+@media(max-width:760px){.arcade-spotlight{grid-template-columns:1fr;padding:22px}.spot-art{display:none}.game{min-height:205px}.game-cover{height:95px}}
+@media(prefers-reduced-motion:reduce){.spot-art span,.spot-art:before,.spot-art:after{animation:none!important}.game-cover:after{display:none}}
+
+</style>
+<script>
+
+/* HZA Arcade storefront layer: featured rotation, visual game covers and genre labels */
+(()=>{
+ const grid=document.getElementById('games-grid');if(!grid)return;
+ const cards=[...grid.querySelectorAll('.game')];if(!cards.length)return;
+ const genres={snake:'Arcade',ttt:'Strategy',memory:'Puzzle',reaction:'Skill',guess:'Puzzle',whack:'Arcade','2048':'Puzzle',lights:'Puzzle',typing:'Skill',pong:'Arcade',mines:'Strategy',simon:'Memory',breakout:'Arcade',connect:'Strategy',maze:'Adventure',orbit:'Arcade'};
+ const glyphs={snake:'蛇',ttt:'×○',memory:'◇',reaction:'ϟ',guess:'?',whack:'✳','2048':'2048',lights:'▦',typing:'⌨',pong:'◒',mines:'✣',simon:'◉',breakout:'▱',connect:'●',maze:'⌘',orbit:'✦'};
+ cards.forEach((card,i)=>{
+  const button=card.querySelector('[data-game]'),id=button?.dataset.game,title=card.querySelector('h3'),desc=card.querySelector('p'),symbol=card.querySelector('.symbol');if(!button||!title||!symbol)return;
+  if(card.querySelector('.game-cover'))return;
+  const cover=document.createElement('div');cover.className='game-cover';
+  const index=document.createElement('span');index.className='game-index';index.textContent='HZA ARCADE / '+String(i+1).padStart(2,'0');
+  const genre=document.createElement('span');genre.className='game-genre';genre.textContent=genres[id]||'Arcade';
+  symbol.textContent=glyphs[id]||symbol.textContent;cover.append(index,symbol,genre);
+  const info=document.createElement('div');info.className='game-info';info.append(title);if(desc)info.append(desc);info.append(button);
+  card.insertBefore(cover,card.firstChild);card.append(info);
+  card.style.setProperty('--cover-glow',['#55c87938','#a4f47b30','#4c9b8a38','#83b85c38'][i%4]);
+  card.style.setProperty('--cover-a',['#183022','#1b252d','#24271b','#192b25'][i%4]);
+  card.setAttribute('aria-label',title.textContent+' — '+(genres[id]||'Arcade')+' game');
+ });
+ let spot=document.getElementById('arcade-spotlight');
+ if(!spot){spot=document.createElement('div');spot.id='arcade-spotlight';spot.className='arcade-spotlight';const tools=document.querySelector('.arcade-tools');if(tools)tools.insertAdjacentElement('afterend',spot);else grid.before(spot)}
+ let chosen=0;
+ function choose(){const candidates=cards.filter(c=>!c.hidden);if(!candidates.length)return;chosen=Math.floor(Math.random()*candidates.length);const c=candidates[chosen],b=c.querySelector('[data-game]'),name=c.querySelector('h3')?.textContent||'Featured game',desc=c.querySelector('p')?.textContent||'Jump into a quick game.';spot.innerHTML='<div class="spot-copy"><div class="spot-kicker">✦ FEATURED ARCADE PICK</div><h3>'+name+'</h3><p>'+desc+'</p><button class="spot-play" type="button">PLAY FEATURED GAME ↗</button></div><div class="spot-art" aria-hidden="true"><span>'+({snake:'蛇',ttt:'×○',memory:'◇',reaction:'ϟ',guess:'?',whack:'✳','2048':'2048',lights:'▦',typing:'⌨',pong:'◒',mines:'✣',simon:'◉',breakout:'▱',connect:'●',maze:'⌘',orbit:'✦'}[b?.dataset.game]||'✦')+'</span></div>';spot.querySelector('button').onclick=()=>b?.click()}
+ choose();
+ const random=document.getElementById('random-game');random?.addEventListener('click',()=>{choose();spot.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'});spot.querySelector('.spot-play')?.focus({preventScroll:true})});
+ const filters=[...document.querySelectorAll('[data-filter]')];filters.forEach(f=>f.addEventListener('click',()=>{setTimeout(()=>{if(cards.every(c=>c.hidden))spot.hidden=true;else{spot.hidden=false;choose()}},0)}));
+})();
+
+</script>
 </body>
 </html>
