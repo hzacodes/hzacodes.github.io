@@ -534,7 +534,7 @@ footer{border-top:1px solid #8de9aa20}
 
 </div></div></section></main>
 <footer class="wrap footer"><span>© <span id="year"></span> HZACODES ARCADE</span><span><a href="/">BACK TO HZA CODES ↑</a></span></footer>
-<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" aria-describedby="modal-help"><div class="modal-box"><div class="modal-head"><h2 id="modal-title">Game</h2><button class="close" id="close" type="button" aria-label="Close game">✕</button></div><p class="modal-help" id="modal-help">Use the on-screen controls or the keyboard instructions shown in each game.</p><div class="play-area" id="play-area"></div></div></div>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" aria-describedby="modal-help"><div class="modal-box"><div class="modal-head"><h2 id="modal-title">Game</h2><div class="modal-head-actions"><button class="game-fullscreen-toggle" id="game-fullscreen" type="button" aria-label="Toggle fullscreen" title="Toggle fullscreen">⛶ FULLSCREEN</button><button class="close" id="close" type="button" aria-label="Close game">✕</button></div></div><p class="modal-help" id="modal-help">Use the on-screen controls or the keyboard instructions shown in each game.</p><div class="play-area" id="play-area"></div></div></div>
 <script>
 const $=s=>document.querySelector(s), modal=$('#modal'), area=$('#play-area');let cleanup=()=>{},arcadeWorldCleanup=()=>{};
 $('#year').textContent=new Date().getFullYear();
@@ -542,9 +542,9 @@ $('#menu').onclick=()=>{let open=$('#nav').classList.toggle('show');$('#menu').s
 $('#nav').querySelectorAll('a').forEach(a=>a.onclick=()=>{$('#nav').classList.remove('show');$('#menu').setAttribute('aria-expanded','false');$('#menu').setAttribute('aria-label','Open navigation');$('#menu').textContent='Menu'});
 // Project listings are coming soon, so there is no project search field yet.
 let lastGameFocus=null;
-function show(title,html){cleanup();arcadeWorldCleanup();arcadeWorldCleanup=()=>{};cleanup=()=>{};lastGameFocus=document.activeElement;$('#modal-title').textContent=title;area.innerHTML=html;modal.classList.add('open');document.body.classList.add('modal-active');$('#close').focus();if(title!=='NEON RUSH'&&title!=='HZA MOTORSPORT'&&title!=='Snake 3D'&&!matchMedia('(pointer:coarse)').matches)startArcadeWorld(title)}
-function closeGame(){if(!modal.classList.contains('open'))return;try{cleanup()}catch(error){console.warn('Game cleanup failed',error)}cleanup=()=>{};try{arcadeWorldCleanup()}catch(error){console.warn('Arcade world cleanup failed',error)}arcadeWorldCleanup=()=>{};modal.classList.remove('open','race-mode');document.body.classList.remove('modal-active');area.innerHTML='';if(document.fullscreenElement){document.exitFullscreen?.().catch?.(()=>{})}if(lastGameFocus?.isConnected)lastGameFocus.focus();lastGameFocus=null}
-$('#close').addEventListener('click',closeGame);modal.addEventListener('click',event=>{if(event.target===modal)closeGame()});document.addEventListener('keydown',event=>{if(event.key==='Escape'&&modal.classList.contains('open')){event.preventDefault();closeGame()}});
+function show(title,html){cleanup();arcadeWorldCleanup();arcadeWorldCleanup=()=>{};cleanup=()=>{};lastGameFocus=document.activeElement;$('#modal-title').textContent=title;area.innerHTML=html;modal.classList.add('open','game-fullscreen');document.body.classList.add('modal-active');$('#close').focus();if(title!=='NEON RUSH'&&title!=='HZA MOTORSPORT'&&title!=='Snake 3D'&&!matchMedia('(pointer:coarse)').matches)startArcadeWorld(title)}
+function closeGame(){if(!modal.classList.contains('open'))return;try{cleanup()}catch(error){console.warn('Game cleanup failed',error)}cleanup=()=>{};try{arcadeWorldCleanup()}catch(error){console.warn('Arcade world cleanup failed',error)}arcadeWorldCleanup=()=>{};modal.classList.remove('open','race-mode','game-fullscreen');document.body.classList.remove('modal-active');area.innerHTML='';if(document.fullscreenElement){document.exitFullscreen?.().catch?.(()=>{})}if(lastGameFocus?.isConnected)lastGameFocus.focus();lastGameFocus=null}
+$('#close').addEventListener('click',closeGame);$('#game-fullscreen').addEventListener('click',()=>{if(!document.fullscreenElement){modal.requestFullscreen?.().catch(()=>{});$('#game-fullscreen').textContent='⛶ EXIT FULLSCREEN'}else document.exitFullscreen?.()});document.addEventListener('fullscreenchange',()=>{const b=$('#game-fullscreen');if(b)b.textContent=document.fullscreenElement?'⛶ EXIT FULLSCREEN':'⛶ FULLSCREEN'});modal.addEventListener('click',event=>{if(event.target===modal)closeGame()});document.addEventListener('keydown',event=>{if(event.key==='Escape'&&modal.classList.contains('open')){event.preventDefault();closeGame()}});
 function startArcadeWorld(title){
  const host=area,canvas=document.createElement('canvas');canvas.className='arcade-world';canvas.setAttribute('aria-hidden','true');host.prepend(canvas);
  let renderer,raf=0,alive=true,scene,camera,world,resizeObs,last=0;
@@ -735,7 +735,7 @@ if('IntersectionObserver' in window){const navObserver=new IntersectionObserver(
  search.addEventListener('input',filter);
  clear?.addEventListener('click',()=>{search.value='';search.focus();filter()});
  chips.forEach(chip=>chip.addEventListener('click',()=>{category=chip.dataset.filter;chips.forEach(c=>{const active=c===chip;c.classList.toggle('active',active);c.setAttribute('aria-pressed',String(active))});filter()}));
- random?.addEventListener('click',()=>{let pool=cards.filter(c=>!c.hidden);if(!pool.length&&category==='favourites'){window.hzaToast?.('Favourite a game first to use this filter');return}if(!pool.length){search.value='';category='all';chips.forEach(c=>{const active=c.dataset.filter==='all';c.classList.toggle('active',active);c.setAttribute('aria-pressed',String(active))});filter();pool=cards.filter(c=>!c.hidden)}if(pool.length){const chosen=pool[Math.floor(Math.random()*pool.length)];chosen.querySelector('[data-game]')?.click()}});
+ random?.addEventListener('click',e=>{e.preventDefault();let pool=cards.filter(c=>!c.hidden);if(!pool.length&&category==='favourites'){window.hzaToast?.('Favourite a game first to use this filter');return}if(!pool.length){search.value='';category='all';chips.forEach(c=>{const active=c.dataset.filter==='all';c.classList.toggle('active',active);c.setAttribute('aria-pressed',String(active))});filter();pool=cards.filter(c=>!c.hidden)}if(pool.length){const chosen=pool[Math.floor(Math.random()*pool.length)],launch=chosen.querySelector('[data-game]');if(launch)launch.click();else window.hzaToast?.('Could not launch that game')}});
 })();
 /* Toast utility for future micro-interactions */
 (()=>{
@@ -845,7 +845,7 @@ $('#cf-reset').onclick=()=>{cells=Array(42).fill(0);turn=1;done=false;$('#cf-sta
  open?.setAttribute('aria-controls','player-panel');open?.setAttribute('aria-expanded','false');open?.addEventListener('click',()=>togglePanel());close?.addEventListener('click',()=>togglePanel(false));
  document.getElementById('reset-profile')?.addEventListener('click',()=>{if(!confirm('Reset your HZA Arcade progress on this browser? This cannot be undone.'))return;profile={played:0,xp:0,favourites:[],gameCounts:{},recent:[]};cards.forEach(card=>{card.classList.remove('is-favourite');const f=card.querySelector('.game-favourite');if(f){f.textContent='☆';f.classList.remove('active');f.setAttribute('aria-label','Add to favourites')}});persist();if(window.hzaToast)window.hzaToast('Local progress reset')});
  const today=new Date(),dateKey=[today.getFullYear(),String(today.getMonth()+1).padStart(2,'0'),String(today.getDate()).padStart(2,'0')].join('-'),seed=[...dateKey].reduce((a,c)=>a+c.charCodeAt(0),0),daily=games[seed%Math.max(1,games.length)];
- if(daily){const el=document.getElementById('daily-pick');if(el)el.textContent=daily.name;document.getElementById('daily-play')?.addEventListener('click',()=>daily.card.querySelector('[data-game]')?.click())}
+ if(daily){const el=document.getElementById('daily-pick');if(el)el.textContent=daily.name;const play=document.getElementById('daily-play');if(play){play.type='button';play.onclick=e=>{e.preventDefault();const launch=daily.card?.querySelector('[data-game]');if(launch)launch.click();else window.hzaToast?.('Daily pick is temporarily unavailable')}}}
  const tools=document.querySelector('.arcade-tools');if(tools){const extra=document.createElement('div');extra.className='arcade-toolbar-extra';extra.innerHTML='<button class="sound-toggle" id="sound-toggle" type="button" aria-pressed="false">♪ SOUND OFF</button>';tools.insertAdjacentElement('afterend',extra)}
  let sound=false,audio=null;const soundBtn=document.getElementById('sound-toggle');
  function beep(freq=540,duration=.045){if(!sound)return;try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();const osc=audio.createOscillator(),gain=audio.createGain();osc.type='sine';osc.frequency.value=freq;gain.gain.setValueAtTime(.025,audio.currentTime);gain.gain.exponentialRampToValueAtTime(.001,audio.currentTime+duration);osc.connect(gain);gain.connect(audio.destination);osc.start();osc.stop(audio.currentTime+duration)}catch(e){}}
@@ -857,7 +857,7 @@ $('#cf-reset').onclick=()=>{cells=Array(42).fill(0);turn=1;done=false;$('#cf-sta
 
 
 function turboCircuit(){
- show('HZA MOTORSPORT','<div class="nr-game nr-world-game"><div class="nr-hud"><div class="nr-brand">HZA <b>MOTORSPORT</b><small>OPEN WORLD // COASTLINE</small></div><div class="nr-stat"><small>SPEED</small><strong id="nr-speed">000</strong><em>MPH</em></div><div class="nr-stat"><small>MISSION</small><strong id="nr-mission">01</strong><em id="nr-mission-name">CIRCUIT</em></div><div class="nr-stat"><small>BEST LAP</small><strong id="nr-best">--</strong><em>SEC</em></div><button id="nr-full" class="nr-icon-btn" title="Fullscreen">⛶</button></div><div class="nr-stage" id="nr-stage"><div id="nr-loading" class="nr-loading"><div class="nr-loader"></div><b>LOADING COASTLINE COUNTY</b><span>GENERATING ROADS, LIGHTING AND GARAGE</span></div><div class="nr-overlay" id="nr-overlay"><div class="nr-kicker">HZA MOTORSPORT // FREE ROAM</div><h2 id="nr-title">COASTLINE<br><i>DRIVE</i></h2><p id="nr-sub">A NEW CITY. YOUR CAR. YOUR RULES.</p><div class="nr-missions"><button class="nr-mission selected" data-mission="circuit"><b>01 / CIRCUIT GP</b><span>Complete 3 laps of the coastal circuit.</span><small>3 LAPS · RACE</small></button><button class="nr-mission" data-mission="checkpoints"><b>02 / CHECKPOINT RUN</b><span>Hit 8 gates scattered around the city.</span><small>8 GATES · EXPLORATION</small></button><button class="nr-mission" data-mission="speed"><b>03 / SPEED TRAP</b><span>Reach 140 MPH through the speed zone.</span><small>140 MPH · CHALLENGE</small></button></div><button id="nr-start" class="nr-start">ENTER THE WORLD <span>↗</span></button><div class="nr-keys">W / ↑ THROTTLE &nbsp; S / ↓ BRAKE &nbsp; A D / ← → STEER &nbsp; SPACE HANDBRAKE</div></div><div class="nr-toast" id="nr-toast"></div><div class="nr-minimap"><canvas id="nr-map" width="180" height="180"></canvas><span>COASTLINE COUNTY</span></div><div class="nr-mission-hud" id="nr-mission-hud"><b id="nr-objective">CIRCUIT GP</b><span id="nr-progress">LAP 1 / 3</span></div><div class="nr-speedbar"><i id="nr-speed-fill"></i></div></div><div class="nr-bottom"><div class="nr-controls"><button id="nr-left" aria-label="Steer left">◀</button><button id="nr-brake">BRAKE</button><button id="nr-right" aria-label="Steer right">▶</button><button id="nr-gas">GAS</button></div><div class="nr-tip">EXPLORE THE CITY <span>•</span> FIND THE ROUTE <span>•</span> OWN THE ROAD</div><button id="nr-pause" class="nr-pause">Ⅱ PAUSE</button></div></div>');
+ show('HZA MOTORSPORT','<div class="nr-game nr-world-game"><div class="nr-hud"><div class="nr-brand">HZA <b>MOTORSPORT</b><small>OPEN WORLD // COASTLINE</small></div><div class="nr-stat"><small>SPEED</small><strong id="nr-speed">000</strong><em>MPH</em></div><div class="nr-stat"><small>MISSION</small><strong id="nr-mission">01</strong><em id="nr-mission-name">CIRCUIT</em></div><div class="nr-stat"><small>BEST LAP</small><strong id="nr-best">--</strong><em>SEC</em></div><button id="nr-full" class="nr-icon-btn" title="Fullscreen">⛶</button></div><div class="nr-stage" id="nr-stage"><div id="nr-loading" class="nr-loading"><div class="nr-loader"></div><b>LOADING COASTLINE COUNTY</b><span>GENERATING ROADS, LIGHTING AND GARAGE</span></div><div class="nr-overlay" id="nr-overlay"><div class="nr-kicker">HZA MOTORSPORT // FREE ROAM</div><h2 id="nr-title">COASTLINE<br><i>DRIVE</i></h2><p id="nr-sub">A NEW CITY. YOUR CAR. YOUR RULES.</p><div class="nr-missions"><button class="nr-mission selected" data-mission="circuit"><b>01 / CIRCUIT GP</b><span>Complete 3 laps of the coastal circuit.</span><small>3 LAPS · RACE</small></button><button class="nr-mission" data-mission="checkpoints"><b>02 / CHECKPOINT RUN</b><span>Hit 8 gates scattered around the city.</span><small>8 GATES · EXPLORATION</small></button><button class="nr-mission" data-mission="speed"><b>03 / SPEED TRAP</b><span>Reach 140 MPH through the speed zone.</span><small>140 MPH · CHALLENGE</small></button></div><button id="nr-start" class="nr-start">ENTER THE WORLD <span>↗</span></button><div class="nr-keys">W / ↑ ACCELERATE &nbsp; S / ↓ BRAKE / REVERSE &nbsp; A D / ← → STEER &nbsp; SPACE HANDBRAKE</div></div><div class="nr-toast" id="nr-toast"></div><div class="nr-minimap"><canvas id="nr-map" width="180" height="180"></canvas><span>COASTLINE COUNTY</span></div><div class="nr-mission-hud" id="nr-mission-hud"><b id="nr-objective">CIRCUIT GP</b><span id="nr-progress">LAP 1 / 3</span></div><div class="nr-speedbar"><i id="nr-speed-fill"></i></div></div><div class="nr-bottom"><div class="nr-controls"><button id="nr-left" aria-label="Steer left">◀</button><button id="nr-brake">BRAKE</button><button id="nr-right" aria-label="Steer right">▶</button><button id="nr-gas">GAS</button></div><div class="nr-tip">EXPLORE THE CITY <span>•</span> FIND THE ROUTE <span>•</span> OWN THE ROAD</div><button id="nr-pause" class="nr-pause">Ⅱ PAUSE</button></div></div>');
  modal.classList.add('race-mode');
  const stage=$('#nr-stage'),overlay=$('#nr-overlay'),loading=$('#nr-loading'),mapCanvas=$('#nr-map'),mapCtx=mapCanvas.getContext('2d');
  let renderer,scene,camera,player,raf=0,running=false,paused=false,ready=false,last=0,speed=0,steer=0,throttle=0,brake=0,yaw=0,mission='circuit',missionProgress=0,lap=0,lapTime=0,best=0,checkpoint=0,worldObjects=[],colliders=[],gates=[],clock=0,collisionFlash=0;
@@ -896,7 +896,7 @@ function turboCircuit(){
   return g;
  }
  function roadStrip(points,width,material,parent=scene){const curve=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(p[0],.03,p[1])),true,'centripetal');const verts=[],idx=[],segments=220;for(let i=0;i<=segments;i++){const p=curve.getPoint(i/segments),t=curve.getTangent(i/segments),n=new THREE.Vector3(-t.z,0,t.x).normalize();for(const side of [-1,1]){const v=p.clone().addScaledVector(n,side*width/2);verts.push(v.x,v.y,v.z)}}for(let i=0;i<segments;i++){let a=i*2;idx.push(a,a+1,a+2,a+1,a+3,a+2)}const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));geo.setIndex(idx);geo.computeVertexNormals();return add(parent,geo,material)}
- const route=[];for(let i=0;i<64;i++){const a=i/64*Math.PI*2;route.push([Math.cos(a)*78,Math.sin(a)*53])}
+ const route=[];for(let i=0;i<64;i++){const a=i/64*Math.PI*2;route.push([Math.cos(a)*78,Math.sin(a)*53])}const walkers=[];
  function makeCity(){
   scene=new THREE.Scene();scene.background=new THREE.Color(0x91b7d2);scene.fog=new THREE.Fog(0x91b7d2,170,460);
   camera=new THREE.PerspectiveCamera(62,stage.clientWidth/Math.max(1,stage.clientHeight),.1,700);
@@ -913,6 +913,9 @@ function turboCircuit(){
   for(const x of [-150,-105,-55,0,55,105,150])add(scene,new THREE.BoxGeometry(9,.08,330),asphalt,x,.015,0);
   for(const z of [-150,-100,-50,0,50,100,150])add(scene,new THREE.BoxGeometry(330,.08,9),asphalt,0,.015,z);
   for(let x=-160;x<=160;x+=24)for(let z=-160;z<=160;z+=24){if(Math.abs(x)<95&&Math.abs(z)<68)continue;if(Math.random()<.22){const h=8+Math.random()*24,w=8+Math.random()*9,d=8+Math.random()*9;const b=add(scene,new THREE.BoxGeometry(w,h,d),buildingMats[Math.floor(Math.random()*buildingMats.length)],x,h/2-.2,z);const win=add(scene,new THREE.BoxGeometry(w*.72,h*.48,.05),glass,x,h*.62,z+d/2+.03);colliders.push({x,z,r:Math.max(w,d)*.62+1.7,kind:'building'});worldObjects.push(b,win)}else if(Math.random()<.36){const t=add(scene,new THREE.CylinderGeometry(.25,.4,2.4,8),trunk,x,1,z);const crown=add(scene,new THREE.IcosahedronGeometry(2.1,1),treeMat,x,3.1,z);colliders.push({x,z,r:2.25,kind:'tree'});worldObjects.push(t,crown)}}
+  // Sidewalk pedestrians with animated limbs and collision zones.
+  const skinMats=[mat(0xd5a77e,0,.72),mat(0x9b684c,0,.72),mat(0xf0c9a4,0,.72)],shirtMats=[mat(0x2d5c83),mat(0x9b3e4b),mat(0x3e7654),mat(0xd0a34c)],pants=mat(0x26313d),shoe=mat(0x10151b);
+  for(let i=0;i<24;i++){const axis=i%2,street=-132+Math.floor(i/2)*24,side=i%4<2?-1:1,g=new THREE.Group();const px=axis===0?street:side*(7.2+Math.floor(i/4)%3*1.4),pz=axis===0?side*(7.2+Math.floor(i/4)%3*1.4):street;g.position.set(px,0,pz);const shirt=shirtMats[i%shirtMats.length],skin=skinMats[i%skinMats.length];add(g,new THREE.CapsuleGeometry(.25,.48,4,8),shirt,0,1.05,0);add(g,new THREE.SphereGeometry(.19,12,10),skin,0,1.58,0);const armL=new THREE.Group(),armR=new THREE.Group();armL.position.set(-.3,1.25,0);armR.position.set(.3,1.25,0);add(armL,new THREE.CapsuleGeometry(.075,.38,3,6),shirt,0,-.22,0);add(armR,new THREE.CapsuleGeometry(.075,.38,3,6),shirt,0,-.22,0);g.add(armL,armR);const legL=new THREE.Group(),legR=new THREE.Group();legL.position.set(-.13,.78,0);legR.position.set(.13,.78,0);add(legL,new THREE.CapsuleGeometry(.09,.43,3,6),pants,0,-.25,0);add(legR,new THREE.CapsuleGeometry(.09,.43,3,6),pants,0,-.25,0);add(legL,new THREE.BoxGeometry(.18,.1,.3),shoe,0,-.53,.08);add(legR,new THREE.BoxGeometry(.18,.1,.3),shoe,0,-.53,.08);g.add(legL,legR);scene.add(g);const collider={x:px,z:pz,r:1.05,kind:'pedestrian'};colliders.push(collider);walkers.push({group:g,armL,armR,legL,legR,baseX:px,baseZ:pz,phase:i*.8,axis,side,collider})}
   // Coastline water and pier.
   const water=add(scene,new THREE.PlaneGeometry(260,100),new THREE.MeshStandardMaterial({color:0x2d8ba5,metalness:.15,roughness:.22}),0,-.18,-220);water.rotation.x=-Math.PI/2;
   // Trackside grandstands, barriers, lights, banners and checkpoint gates.
@@ -930,8 +933,9 @@ function turboCircuit(){
  function frame(t){
   if(!running||paused)return;
   const dt=Math.min(.033,(t-last)/1000||.016);last=t;clock+=dt;
+  walkers.forEach(w=>{const phase=clock*1.65+w.phase,offset=Math.sin(phase)*2.2;if(w.axis===0)w.group.position.z=w.baseZ+offset;else w.group.position.x=w.baseX+offset;w.collider.x=w.group.position.x;w.collider.z=w.group.position.z;w.legL.rotation.x=Math.sin(phase)*.55;w.legR.rotation.x=-Math.sin(phase)*.55;w.armL.rotation.x=-Math.sin(phase)*.38;w.armR.rotation.x=Math.sin(phase)*.38;w.group.rotation.y=w.axis===0?(w.side>0?Math.PI:0):(w.side>0?Math.PI/2:-Math.PI/2)});
   const throttle=keys.gas?1:0,braking=keys.brake?1:0,hand=keys.hand?1:0;
-  const mph=speed*.621371;
+  const mph=Math.abs(speed)*.621371;
   // Detect the circuit surface and the wider city streets; grass has much less grip.
   const ex=player.position.x/78,ez=player.position.z/53,radial=Math.sqrt(ex*ex+ez*ez);
   const onCircuit=radial>.875&&radial<1.135;
@@ -941,23 +945,24 @@ function turboCircuit(){
   const grip=onRoad?(hand ? 0.62 : 1):0.52;
   const maxSpeed=onRoad?235:92;
   const engine=throttle?(onRoad?92:48):0;
-  const drag=onRoad?(.62+speed*.014):(2.8+speed*.04);
-  speed+=engine*dt;
-  speed-=drag*dt;
-  if(braking)speed-=185*dt;
-  if(hand)speed-=58*dt;
-  speed=Math.max(0,Math.min(maxSpeed,speed));
+  const drag=onRoad?(.62+Math.abs(speed)*.014):(2.8+Math.abs(speed)*.04);
+  if(throttle){speed+=engine*dt;if(speed<0)speed=Math.min(0,speed+115*dt)}
+  else if(speed>0)speed=Math.max(0,speed-drag*dt);
+  else if(speed<0)speed=Math.min(0,speed+drag*dt);
+  if(braking){if(speed>0)speed=Math.max(0,speed-185*dt);else speed=Math.max(-58,speed-78*dt)}
+  if(hand)speed*=Math.max(0,1-2.8*dt);
+  speed=Math.max(-58,Math.min(maxSpeed,speed));
   // Left now turns left from the driver's perspective; steering eases in/out.
   const steerInput=(keys.left?1:0)-(keys.right?1:0);
   const steerRate= speed<18?10:7.5;
   steer+=(steerInput-steer)*Math.min(1,dt*steerRate);
   const speedFactor=Math.min(1,speed/22);
-  const yawRate=steer*speedFactor*(.48+Math.min(speed,190)/175)*grip*(hand?1.45:1);
+  const yawRate=steer*speedFactor*(.48+Math.min(Math.abs(speed),190)/175)*grip*(hand?1.45:1)*(speed<0?-1:1);
   yaw+=yawRate*dt;
   const velocity=speed/3.6;
   const slip=hand?1.07:1;
   const oldX=player.position.x,oldZ=player.position.z;player.position.x+=Math.sin(yaw)*velocity*dt*slip;
-  player.position.z+=Math.cos(yaw)*velocity*dt*slip;let hit=null;for(const c of colliders){const dx=player.position.x-c.x,dz=player.position.z-c.z,dist=Math.hypot(dx,dz),minDist=c.r+1.75;if(dist<minDist){hit={c,dx,dz,dist,minDist};break}}if(hit){const nx=hit.dist>.001?hit.dx/hit.dist:Math.sin(yaw),nz=hit.dist>.001?hit.dz/hit.dist:Math.cos(yaw);player.position.x=hit.c.x+nx*hit.minDist;player.position.z=hit.c.z+nz*hit.minDist;speed*=.24;steer*=.25;collisionFlash=.22;toast(hit.c.kind==='tree'?'TREE IMPACT':'BUILDING IMPACT')}
+  player.position.z+=Math.cos(yaw)*velocity*dt*slip;let hit=null;for(const c of colliders){const dx=player.position.x-c.x,dz=player.position.z-c.z,dist=Math.hypot(dx,dz),minDist=c.r+1.75;if(dist<minDist){hit={c,dx,dz,dist,minDist};break}}if(hit){const nx=hit.dist>.001?hit.dx/hit.dist:Math.sin(yaw),nz=hit.dist>.001?hit.dz/hit.dist:Math.cos(yaw);player.position.x=hit.c.x+nx*hit.minDist;player.position.z=hit.c.z+nz*hit.minDist;speed=0;steer*=.12;collisionFlash=.28;toast(hit.c.kind==='tree'?'TREE IMPACT — CAR STOPPED':hit.c.kind==='pedestrian'?'PEDESTRIAN NEARBY — CAR STOPPED':'BUILDING IMPACT — CAR STOPPED')}
   // A soft boundary prevents driving infinitely away from the playable county.
   player.position.x=Math.max(-205,Math.min(205,player.position.x));
   player.position.z=Math.max(-205,Math.min(205,player.position.z));
@@ -1423,6 +1428,26 @@ body.light .empty-games{background:#fff;color:#182533;border-color:#cbd5df}
 @media(max-width:1000px){.arcade-tools{grid-template-columns:1fr}.arcade-actions{justify-content:flex-start}#games-grid.games{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:680px){#games{padding-top:28px}.arcade-dashboard{grid-template-columns:repeat(2,minmax(0,1fr))}#games-grid.games{grid-template-columns:1fr}.arcade-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}.arcade-actions button{min-width:0}.arcade-actions .random-game{grid-column:1/-1}.profile-actions{align-items:flex-start;flex-direction:column}.profile-hint{font-size:9px}.section-head{align-items:flex-start}}
 @media(prefers-reduced-motion:reduce){#games-grid .game:hover{transform:none!important}}
+
+/* HZA fullscreen arcade + driving refinements */
+#modal.game-fullscreen{position:fixed;inset:0;z-index:99999;display:flex!important;align-items:stretch;justify-content:stretch;padding:0;background:#05090d;backdrop-filter:none}
+#modal.game-fullscreen .modal-box{width:100%;height:100%;max-width:none;max-height:none;min-height:0;border:0;border-radius:0;padding:0;display:flex;flex-direction:column;overflow:hidden;background:#080d12}
+#modal.game-fullscreen .modal-head{flex:0 0 48px;margin:0;padding:7px 16px;border-bottom:1px solid #ffffff18;background:#0b1219;z-index:50}
+.modal-head-actions{display:flex;align-items:center;gap:8px}.game-fullscreen-toggle{height:34px;padding:0 11px;border:1px solid #2b3b4b;border-radius:8px;background:#14202b;color:#dce8f0;font:10px "DM Mono",monospace}
+#modal.game-fullscreen .modal-help{display:none}#modal.game-fullscreen .play-area{position:relative;flex:1;min-height:0;width:100%;height:calc(100% - 48px);padding:clamp(8px,1.5vw,20px);overflow:auto;justify-content:center;gap:clamp(8px,1.4vh,16px)}
+#modal.game-fullscreen .arcade-world{position:absolute;inset:0;width:100%;height:100%;opacity:.22;pointer-events:none}
+#modal.game-fullscreen .nr-world-game{position:absolute;inset:0;width:100%;height:100%;display:flex;flex-direction:column;overflow:hidden}
+#modal.game-fullscreen .nr-world-game .nr-stage{flex:1;height:auto;min-height:0;position:relative}
+#modal.game-fullscreen .nr-world-game .nr-bottom{flex:0 0 auto;min-height:76px;padding:10px 18px;display:flex;align-items:center;justify-content:space-between;gap:15px;background:#071018;border-top:1px solid #ffffff1c}
+#modal.game-fullscreen .nr-world-game .nr-hud{flex:0 0 auto}
+#modal.game-fullscreen .nr-world-game .nr-canvas{position:absolute;inset:0;width:100%;height:100%}
+#modal.game-fullscreen .nr-world-game .nr-overlay{position:absolute;inset:0}
+#modal.game-fullscreen .nr-world-game .nr-controls button{min-width:70px;min-height:48px}
+#modal.game-fullscreen .nr-world-game .nr-tip{font:10px "DM Mono",monospace;color:#a9c1b4}
+#modal.game-fullscreen .nr-world-game .nr-pause{min-height:42px}
+#modal.game-fullscreen .play-area>*:not(.arcade-world){max-width:min(100%,1100px)}
+#modal.game-fullscreen .play-area .arcade-canvas,#modal.game-fullscreen .play-area .snake{max-height:65vh;max-width:min(80vw,680px)}
+@media(max-width:700px){#modal.game-fullscreen .modal-head{flex-basis:44px}#modal.game-fullscreen .play-area{height:calc(100% - 44px);padding:8px}#modal.game-fullscreen .nr-world-game .nr-hud{gap:7px;padding:8px}#modal.game-fullscreen .nr-world-game .nr-brand{font-size:10px}#modal.game-fullscreen .nr-world-game .nr-missions{grid-template-columns:1fr;max-height:34vh;overflow:auto}#modal.game-fullscreen .nr-world-game .nr-overlay{padding:16px}#modal.game-fullscreen .nr-world-game .nr-overlay h2{font-size:42px}#modal.game-fullscreen .nr-world-game .nr-bottom{flex-wrap:wrap;justify-content:center}#modal.game-fullscreen .nr-world-game .nr-tip{display:none}#modal.game-fullscreen .nr-world-game .nr-controls{width:100%;justify-content:center}#modal.game-fullscreen .nr-world-game .nr-controls button{flex:1;max-width:110px}}
 </style>
 </body>
 </html>
