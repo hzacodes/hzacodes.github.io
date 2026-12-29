@@ -673,7 +673,7 @@ function snake(){
   }catch(err){console.error('Snake 3D setup failed',err);loading.textContent='Could not build the 3D arena. Please refresh.'}
  }
  function randomFood(){let p;do{p={x:Math.floor(Math.random()*size),z:Math.floor(Math.random()*size)}}while(body.some(b=>b.x===p.x&&b.z===p.z));food=p}
- function updateScore(){scoreEl.innerHTML='SCORE <b>'+score+'</b> <i>·</i> BEST <b id="s-best">'+best+'</b>'}
+ function updateScore(){scoreEl.innerHTML='SCORE <b>'+score+'</b> <i>·</i> BEST <b>'+best+'</b>'}
  function reset(){body=[{x:7,z:7},{x:6,z:7},{x:5,z:7}];direction={x:1,z:0};next={x:1,z:0};score=0;stepMs=145;paused=false;started=true;randomFood();updateScore();$('#s-pause').textContent='PAUSE';message.textContent='Collect the glowing energy orb.';acc=0;last=0;drawSnake()}
  function drawSnake(){body.forEach((p,i)=>{const m=segments[i];if(!m)return;const pos=cellPos(p);m.position.copy(pos);m.scale.setScalar(i===0?1.06:Math.max(.65,1-i/body.length*.28));m.visible=true;if(i===0){m.rotation.y=Math.atan2(direction.x,direction.z)}});for(let i=body.length;i<segments.length;i++)segments[i].visible=false;const f=cellPos(food);foodMesh.position.set(f.x,.45,f.z);foodRing.position.set(f.x,.12,f.z)}
  function endGame(){paused=true;$('#s-pause').textContent='RESUME';message.textContent='GAME OVER · Score '+score+' · Press restart to play again';}
