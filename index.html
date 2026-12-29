@@ -463,6 +463,44 @@ section.is-visible .section-head h2:after{transform:scaleX(1)}
 .nr-world-game .nr-controls button{min-width:56px}
 @media(max-width:720px){.nr-world-game .nr-missions{grid-template-columns:1fr;max-width:430px}.nr-world-game .nr-mission{min-height:70px}.nr-world-game .nr-overlay{justify-content:flex-start}.nr-world-game .nr-stage{min-height:570px}.nr-world-game .nr-minimap{width:112px;height:125px}.nr-world-game .nr-minimap canvas{height:95px}.nr-world-game .nr-mission-hud{bottom:10px;left:10px}}
 
+
+/* HZA site-wide visual refresh */
+:root{--bg:#070b09;--panel:#0d1511;--panel2:#14231a;--line:#263c2e;--green:#b6ff83;--green2:#64e69a}
+body{background:radial-gradient(ellipse at 78% 4%,#16332338,transparent 34%),radial-gradient(ellipse at 8% 48%,#0b322022,transparent 30%),var(--bg)}
+.topbar{position:sticky;top:0;z-index:30;background:#070b09d9;backdrop-filter:blur(18px);border-bottom-color:#8de9aa22}
+.brand{font-size:26px;letter-spacing:-2px}
+nav a{position:relative;padding:8px 0}
+nav a:after{content:"";position:absolute;left:0;right:100%;bottom:0;height:1px;background:var(--green);transition:right .22s}
+nav a:hover:after{right:0}
+.hero{min-height:650px;position:relative;isolation:isolate}
+.hero:before{content:"";position:absolute;z-index:-1;width:520px;height:520px;right:-120px;top:20px;border-radius:50%;background:radial-gradient(circle,#64e69a13,transparent 67%);filter:blur(8px);pointer-events:none}
+.hero h1{font-size:clamp(54px,8.4vw,104px);letter-spacing:-7px}
+.hero h1 em{text-shadow:0 0 36px #8ef5a92b}
+.hero-card{border-color:#80dcae33;background:linear-gradient(145deg,#17291e,#0a120d 75%);box-shadow:0 28px 90px #0008,0 0 50px #6ee99b0a}
+section{position:relative}
+.section-head{margin-bottom:34px}
+.section-head h2{font-size:clamp(30px,4vw,42px);letter-spacing:-2px}
+.games{gap:16px}
+.game{position:relative;overflow:hidden;min-height:210px;border-radius:16px;background:linear-gradient(145deg,#111d16,#0b120e);border-color:#8de9aa20;box-shadow:0 12px 32px #0002;transition:transform .25s,border-color .25s,box-shadow .25s}
+.game:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at var(--card-x,80%) var(--card-y,0%),#8affb41a,transparent 48%);opacity:0;transition:opacity .25s;pointer-events:none}
+.game:hover:before{opacity:1}
+.game:hover{transform:translateY(-6px);border-color:#8de9aa77;box-shadow:0 20px 48px #0007,0 0 25px #75e99b0d}
+.game .symbol{font-size:17px;letter-spacing:1.2px}
+.game h3{font-size:18px;letter-spacing:-.4px}
+.game p{line-height:1.65}
+.game button{position:relative;z-index:1}
+.arcade-tools,.arcade-dashboard{border-color:#8de9aa20}
+.filter-chip,.random-game{transition:background .2s,border-color .2s,transform .2s}
+.filter-chip:hover,.random-game:hover{transform:translateY(-2px);border-color:#8de9aa88}
+.soon-card,.contact{border-color:#8de9aa2e;background:linear-gradient(120deg,#122018,#0b120e)}
+.about-grid{gap:55px}
+.social-links a{transition:color .2s,transform .2s}
+.social-links a:hover{color:var(--green);transform:translateX(4px)}
+footer{border-top:1px solid #8de9aa20}
+::selection{background:#a8f28b;color:#071009}
+@media(max-width:700px){.hero{min-height:unset;padding:75px 0 60px;gap:35px}.hero h1{letter-spacing:-4px}.games{grid-template-columns:repeat(2,minmax(0,1fr))}.game{min-height:205px;padding:16px}}
+@media(max-width:460px){.games{grid-template-columns:1fr}.hero h1{font-size:56px}}
+
 </style>
 </head>
 <body>
@@ -790,8 +828,8 @@ function turboCircuit(){
   for(let i=0;i<steps;i++)for(let j=0;j<rings;j++){const a=i*(rings+1)+j,b=a+rings+1;indices.push(a,b,a+1,b,b+1,a+1)}
   const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));geo.setIndex(indices);geo.computeVertexNormals();add(g,geo,paint);
   // Low, tapered cabin with sloped front and rear glass.
-  const cabinShape=new THREE.Shape();cabinShape.moveTo(-.67,0);cabinShape.quadraticCurveTo(-.62,.43,-.35,.5);cabinShape.lineTo(.38,.5);cabinShape.quadraticCurveTo(.68,.4,.69,0);cabinShape.lineTo(-.67,0);
-  const cabinGeo=new THREE.ExtrudeGeometry(cabinShape,{depth:1.72,bevelEnabled:true,bevelSegments:4,steps:1,bevelSize:.07,bevelThickness:.06,curveSegments:12});cabinGeo.rotateX(Math.PI/2);const cabin=add(g,cabinGeo,glass,0,1.02,-.15);
+  const cabinShape=new THREE.Shape();cabinShape.moveTo(-.62,-.82);cabinShape.quadraticCurveTo(-.58,-.36,-.34,-.28);cabinShape.lineTo(.34,-.28);cabinShape.quadraticCurveTo(.61,-.38,.64,-.82);cabinShape.lineTo(-.62,-.82);
+  const cabinGeo=new THREE.ExtrudeGeometry(cabinShape,{depth:.24,bevelEnabled:true,bevelSegments:4,steps:1,bevelSize:.045,bevelThickness:.035,curveSegments:12});cabinGeo.rotateX(Math.PI/2);const cabin=add(g,cabinGeo,glass,0,1.13,-.02);
   // Side glass strips and sculpted aero details.
   for(const x of [-1,1]){const sill=add(g,new THREE.BoxGeometry(.09,.12,3.25),black,x*.83,.48,0);sill.rotation.z=x*.04;const mirror=add(g,new THREE.SphereGeometry(.13,16,10),paint,x*.91,1.03,.72);mirror.scale.set(1,.65,1.35);const intake=add(g,new THREE.BoxGeometry(.035,.19,.78),black,x*.88,.62,-.5);const head=add(g,new THREE.BoxGeometry(.22,.09,.045),light,x*.57,.66,2.22);head.rotation.z=x*.13;const rear=add(g,new THREE.BoxGeometry(.42,.09,.05),tail,x*.48,.67,-2.22)}
   add(g,new THREE.BoxGeometry(1.45,.12,.28),black,0,.37,2.18);add(g,new THREE.BoxGeometry(1.5,.12,.3),black,0,.36,-2.17);
@@ -824,16 +862,16 @@ function turboCircuit(){
   // Trackside grandstands, barriers, lights, banners and checkpoint gates.
   for(let i=0;i<32;i++){const a=i/32*Math.PI*2,x=Math.cos(a)*91,z=Math.sin(a)*66;const post=add(scene,new THREE.BoxGeometry(1,.9,1),mat(0x27323c),x,.45,z);const banner=add(scene,new THREE.BoxGeometry(2,.4,.12),mat(i%2?0x14a879:0xe4f0f2,.2,.4,.1),x,1.25,z);banner.rotation.y=-a}
   for(let i=0;i<12;i++){const a=i/12*Math.PI*2,x=Math.cos(a)*78,z=Math.sin(a)*53;const gate=new THREE.Group();gate.position.set(x,0,z);gate.rotation.y=-a;add(gate,new THREE.BoxGeometry(13,.22,.24),mat(0x32f5a0,.3,.25,1.3),0,5.4,0);for(const xx of [-6.3,6.3])add(gate,new THREE.BoxGeometry(.22,5.4,.22),mat(0x32f5a0,.3,.25,1.3),xx,2.7,0);scene.add(gate);gates.push(gate)}
-  player=curvedBody(0x12d98b);scene.add(player);player.position.set(0,0,68);yaw=0;camera.position.set(0,8,82);camera.lookAt(0,0,55);
+  player=curvedBody(0x12d98b);scene.add(player);player.position.set(0,0,53);yaw=-Math.PI/2;camera.position.set(-12,8,53);camera.lookAt(-8,0,53);
  }
  function resize(){if(!renderer)return;const w=stage.clientWidth,h=stage.clientHeight;camera.aspect=w/Math.max(1,h);camera.updateProjectionMatrix();renderer.setSize(w,h)}
  function selectMission(m){mission=m;document.querySelectorAll('.nr-mission').forEach(b=>b.classList.toggle('selected',b.dataset.mission===m));status('#nr-mission',m==='circuit'?'01':m==='checkpoints'?'02':'03');status('#nr-mission-name',m==='circuit'?'CIRCUIT':m==='checkpoints'?'GATES':'TRAP');status('#nr-objective',m==='circuit'?'CIRCUIT GP':m==='checkpoints'?'CHECKPOINT RUN':'SPEED TRAP')}
- function reset(){speed=0;steer=0;throttle=0;brake=0;lap=0;lapTime=0;checkpoint=0;missionProgress=0;player.position.set(0,0,68);yaw=0;player.rotation.set(0,0,0);status('#nr-progress',mission==='circuit'?'LAP 1 / 3':mission==='checkpoints'?'GATES 0 / 8':'TARGET 140 MPH');gates.forEach(g=>g.visible=true)}
- function complete(){running=false;paused=false;overlay.classList.remove('hidden');$('#nr-title').innerHTML='MISSION<br><i>COMPLETE</i>';$('#nr-sub').textContent='CHALLENGE CLEARED · '+(mission==='circuit'?'3 LAPS COMPLETE':mission==='checkpoints'?'8 CHECKPOINTS HIT':'SPEED TARGET REACHED');$('#nr-start').textContent='DRIVE AGAIN ↗';toast('MISSION COMPLETE')}
+ function reset(){speed=0;steer=0;throttle=0;brake=0;lap=0;lapTime=0;checkpoint=0;missionProgress=0;player.position.set(0,0,53);yaw=-Math.PI/2;player.rotation.set(0,-Math.PI/2,0);status('#nr-progress',mission==='circuit'?'LAP 1 / 3':mission==='checkpoints'?'GATES 0 / 8':'TARGET 140 MPH');gates.forEach(g=>g.visible=true)}
+ function complete(){running=false;paused=false;if(mission==='circuit'&&(!best||lapTime<best)){best=lapTime;try{localStorage.setItem('hza-coast-best-lap',best.toFixed(1))}catch(e){}status('#nr-best',best.toFixed(1))}overlay.classList.remove('hidden');$('#nr-title').innerHTML='MISSION<br><i>COMPLETE</i>';$('#nr-sub').textContent='CHALLENGE CLEARED · '+(mission==='circuit'?'3 LAPS COMPLETE':mission==='checkpoints'?'8 CHECKPOINTS HIT':'SPEED TARGET REACHED');$('#nr-start').textContent='DRIVE AGAIN ↗';toast('MISSION COMPLETE')}
  function updateMission(dt){lapTime+=dt;if(mission==='speed'){if(speed*.621371>=140){missionProgress+=dt;if(missionProgress>2)complete()}else missionProgress=0;status('#nr-progress',Math.min(2,missionProgress).toFixed(1)+' / 2.0 SEC ABOVE 140 MPH');return}
   const p=player.position;const target=mission==='circuit'?gates[checkpoint%gates.length]:gates[(checkpoint*5+2)%gates.length];const dx=p.x-target.position.x,dz=p.z-target.position.z;if(Math.hypot(dx,dz)<10){checkpoint++;if(mission==='checkpoints'){target.visible=false;status('#nr-progress','GATES '+Math.min(checkpoint,8)+' / 8');if(checkpoint>=8)complete()}else{if(checkpoint%12===0){lap++;if(lap>=3){complete();return}status('#nr-progress','LAP '+(lap+1)+' / 3');toast('LAP '+(lap+1))}else status('#nr-progress','LAP '+(lap+1)+' / 3 · GATE '+(checkpoint%12+1)+'/12')}}}
  function drawMap(){mapCtx.clearRect(0,0,180,180);mapCtx.fillStyle='#08150f';mapCtx.fillRect(0,0,180,180);mapCtx.strokeStyle='#52645a';mapCtx.lineWidth=11;mapCtx.beginPath();mapCtx.ellipse(90,90,66,45,0,0,Math.PI*2);mapCtx.stroke();mapCtx.strokeStyle='#a6f6c6';mapCtx.lineWidth=1.5;mapCtx.beginPath();mapCtx.ellipse(90,90,66,45,0,0,Math.PI*2);mapCtx.stroke();mapCtx.fillStyle='#6b8d77';for(let i=0;i<12;i++){const a=i/12*Math.PI*2;mapCtx.fillRect(90+Math.cos(a)*66-1,90+Math.sin(a)*45-1,3,3)}const x=90+player.position.x/100*66,z=90+player.position.z/75*45;mapCtx.save();mapCtx.translate(x,z);mapCtx.rotate(yaw);mapCtx.fillStyle='#a7ffcb';mapCtx.beginPath();mapCtx.moveTo(0,-6);mapCtx.lineTo(-4,5);mapCtx.lineTo(4,5);mapCtx.closePath();mapCtx.fill();mapCtx.restore()}
- function frame(t){if(!running||paused)return;const dt=Math.min(.035,(t-last)/1000||.016);last=t;clock+=dt;throttle=keys.gas?1:0;brake=keys.brake?1:0;const target=throttle?260:0;speed+=(target-speed)*(throttle?1.05:.38)*dt;if(brake)speed=Math.max(0,speed-190*dt);if(keys.hand)speed=Math.max(0,speed-75*dt);speed=Math.max(0,Math.min(285,speed));const mph=speed*.621371;const steerInput=(keys.right?1:0)-(keys.left?1:0);steer+=(steerInput-steer)*Math.min(1,dt*7);const turn=steer*(.35+speed/180)*dt*(keys.hand?1.7:1);yaw+=turn;const velocity=speed*.095;player.position.x+=Math.sin(yaw)*velocity*dt;player.position.z+=Math.cos(yaw)*velocity*dt;player.rotation.y=yaw;player.rotation.z=-steer*Math.min(.16,speed/950);player.position.y=.04+Math.sin(clock*12)*Math.min(.025,speed/10000);player.userData.wheels.forEach(w=>{w.rotation.x+=velocity*dt*1.9});camera.position.x+=(player.position.x-Math.sin(yaw)*12-camera.position.x)*dt*2.7;camera.position.z+=(player.position.z-Math.cos(yaw)*17-camera.position.z)*dt*2.7;camera.position.y+=(8+mph*.012-camera.position.y)*dt*2;camera.lookAt(player.position.x+Math.sin(yaw)*8,1.2,player.position.z+Math.cos(yaw)*8);camera.fov=60+mph*.018;camera.updateProjectionMatrix();updateMission(dt);drawMap();status('#nr-speed',String(Math.round(mph)).padStart(3,'0'));$('#nr-speed-fill').style.width=Math.min(100,mph/180*100)+'%';renderer.render(scene,camera);raf=requestAnimationFrame(frame)}
+ function frame(t){if(!running||paused)return;const dt=Math.min(.035,(t-last)/1000||.016);last=t;clock+=dt;throttle=keys.gas?1:0;brake=keys.brake?1:0;const target=throttle?260:0;speed+=(target-speed)*(throttle?1.05:.38)*dt;if(brake)speed=Math.max(0,speed-190*dt);if(keys.hand)speed=Math.max(0,speed-75*dt);speed=Math.max(0,Math.min(285,speed));const mph=speed*.621371;const steerInput=(keys.right?1:0)-(keys.left?1:0);steer+=(steerInput-steer)*Math.min(1,dt*7);const turn=steer*(.35+speed/180)*dt*(keys.hand?1.7:1);yaw+=turn;const velocity=speed/3.6;player.position.x+=Math.sin(yaw)*velocity*dt;player.position.z+=Math.cos(yaw)*velocity*dt;player.rotation.y=yaw;player.rotation.z=-steer*Math.min(.16,speed/950);player.position.y=.04+Math.sin(clock*12)*Math.min(.025,speed/10000);player.userData.wheels.forEach(w=>{w.rotation.x+=velocity*dt*1.9});camera.position.x+=(player.position.x-Math.sin(yaw)*12-camera.position.x)*dt*2.7;camera.position.z+=(player.position.z-Math.cos(yaw)*17-camera.position.z)*dt*2.7;camera.position.y+=(8+mph*.012-camera.position.y)*dt*2;camera.lookAt(player.position.x+Math.sin(yaw)*8,1.2,player.position.z+Math.cos(yaw)*8);camera.fov=60+mph*.018;camera.updateProjectionMatrix();updateMission(dt);drawMap();status('#nr-speed',String(Math.round(mph)).padStart(3,'0'));$('#nr-speed-fill').style.width=Math.min(100,mph/180*100)+'%';renderer.render(scene,camera);raf=requestAnimationFrame(frame)}
  function begin(){if(!ready)return;reset();running=true;paused=false;overlay.classList.add('hidden');$('#nr-mission-hud').classList.add('visible');$('#nr-pause').textContent='Ⅱ PAUSE';last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);toast('WELCOME TO COASTLINE COUNTY')}
  function keydown(e){if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' ','a','d','A','D','w','W','s','S'].includes(e.key)){e.preventDefault();if(e.key==='ArrowLeft'||e.key.toLowerCase()==='a')keys.left=true;if(e.key==='ArrowRight'||e.key.toLowerCase()==='d')keys.right=true;if(e.key==='ArrowUp'||e.key.toLowerCase()==='w')keys.gas=true;if(e.key==='ArrowDown'||e.key.toLowerCase()==='s')keys.brake=true;if(e.key===' ')keys.hand=true}}
  function keyup(e){if(e.key==='ArrowLeft'||e.key.toLowerCase()==='a')keys.left=false;if(e.key==='ArrowRight'||e.key.toLowerCase()==='d')keys.right=false;if(e.key==='ArrowUp'||e.key.toLowerCase()==='w')keys.gas=false;if(e.key==='ArrowDown'||e.key.toLowerCase()==='s')keys.brake=false;if(e.key===' ')keys.hand=false}
