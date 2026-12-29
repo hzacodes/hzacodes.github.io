@@ -355,6 +355,56 @@ section:hover .section-head h2{letter-spacing:-1.9px}
 @media(max-width:760px){.hero{min-height:auto}.motion-orb{display:none}}
 @media(prefers-reduced-motion:reduce){#hza-motion-canvas,.motion-orb{display:none}.hero-card:before,.contact:after,.brand:before{animation:none!important}.game:hover .symbol{transform:none}}
 
+
+/* HZA 3.0 — refined arcade atmosphere */
+:root{--ease-out:cubic-bezier(.16,1,.3,1)}
+body{background-attachment:fixed}
+.topbar{border-radius:16px}
+.topbar nav a{position:relative;transition:color .2s}
+.topbar nav a:before{content:"";position:absolute;left:0;right:0;bottom:3px;height:1px;background:var(--green);transform:scaleX(0);transform-origin:left;transition:transform .28s var(--ease-out)}
+.topbar nav a:hover:before,.topbar nav a.nav-current:before{transform:scaleX(1)}
+.topbar nav a.nav-current{color:var(--green)}
+.hero-copy .eyebrow{animation:fade-up .7s both}
+.hero h1{animation:hero-title .9s .08s var(--ease-out) both}
+@keyframes hero-title{from{opacity:0;transform:translateY(25px) scale(.98);filter:blur(7px)}to{opacity:1;transform:none;filter:blur(0)}}
+.hero-card{transform-style:preserve-3d}
+.terminal-code>div{transition:color .2s,transform .2s}
+.hero-card:hover .terminal-code>div:nth-child(2){transform:translateX(4px)}
+.hero-card:hover .terminal-code>div:nth-child(4){transform:translateX(4px)}
+.hero-card:hover .terminal-code>div:nth-child(6){transform:translateX(4px)}
+.section-head .eyebrow{display:inline-flex;position:relative}
+.section-head h2{position:relative;display:inline-block}
+.section-head h2:after{content:"";position:absolute;left:0;bottom:-7px;width:42%;height:2px;background:linear-gradient(90deg,var(--green),transparent);transform:scaleX(.25);transform-origin:left;transition:transform .5s var(--ease-out)}
+section.is-visible .section-head h2:after{transform:scaleX(1)}
+.game{transform-style:preserve-3d}
+.game h3{transition:color .2s,transform .25s}
+.game:hover h3{color:var(--green);transform:translateX(2px)}
+.game p{transition:color .25s}
+.game:hover p{color:#c0d0c2}
+.game button{position:relative;z-index:1}
+.arcade-toolbar-extra{gap:9px}
+.modal{z-index:50;opacity:0;transition:opacity .22s ease}
+.modal.open{opacity:1}
+.modal-box{transform:translateY(22px) scale(.97);opacity:0;transition:transform .38s var(--ease-out),opacity .3s ease;border-color:#557d5a;box-shadow:0 35px 120px #000b,0 0 55px #a4f47b0a}
+.modal.open .modal-box{transform:none;opacity:1}
+.modal-head{position:sticky;top:-22px;z-index:3;padding:12px 0;background:linear-gradient(#101813 75%,transparent);margin-top:-10px}
+.modal-help{font-size:11px;color:#87998b;margin:-8px 0 15px;text-align:center}
+.play-area{padding:17px 10px 20px;border:1px solid #a4f47b14;border-radius:13px;background:radial-gradient(ellipse at 50% 0%,#a4f47b0b,transparent 65%),#0c130e}
+.game-status{font-family:"DM Mono",monospace;letter-spacing:.2px;text-shadow:0 0 15px #a4f47b28}
+.play-area button{transition:transform .16s var(--ease-out),border-color .2s,background .2s,box-shadow .2s}
+.play-area button:active{transform:scale(.96)}
+.play-area button:focus-visible{outline-offset:3px}
+.play-area .controls button{background:#1b2a1e;border-color:#344b38}
+.play-area .controls button:hover{background:#263d2b;box-shadow:0 5px 18px #a4f47b12}
+.modal-box::-webkit-scrollbar{width:6px}
+.modal-box::-webkit-scrollbar-thumb{background:#35533b;border-radius:8px}
+.back-top{transition:opacity .25s,transform .25s,background .25s}
+.back-top:hover{transform:translateY(-5px) scale(1.06)}
+.footer a{transition:color .2s}
+.footer a:hover{color:var(--green)}
+@media(max-width:760px){.modal{padding:10px}.modal-box{max-height:94vh;padding:17px}.modal-head{top:-17px}.play-area{padding:12px 5px}}
+@media(prefers-reduced-motion:reduce){.modal,.modal-box,.hero h1,.section-head h2:after{transition:none!important;animation:none!important;transform:none!important;filter:none!important}}
+
 </style>
 </head>
 <body>
@@ -681,6 +731,28 @@ document.addEventListener('keydown',key);document.addEventListener('keyup',up);c
  document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener('click',()=>{const nav=document.querySelector('nav');nav?.classList.remove('show')}));
  const title=document.querySelector('.hero h1');if(title&&!reduce&&fine){title.addEventListener('pointermove',e=>{const r=title.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;title.style.textShadow=(x*5)+'px '+(y*5)+'px 28px #a4f47b18'});title.addEventListener('pointerleave',()=>title.style.textShadow='')}
  addEventListener('pagehide',()=>cancelAnimationFrame(raf),{once:true});
+})();
+
+</script>
+<script>
+
+/* HZA 3.0 interactions: active section tracking, gentle magnetic buttons and card depth */
+(()=>{
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const nav=[...document.querySelectorAll('.topbar nav a')];
+ const targets=nav.map(a=>document.querySelector(a.getAttribute('href'))).filter(Boolean);
+ if('IntersectionObserver'in window){const io=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting){nav.forEach(a=>a.classList.toggle('nav-current',a.getAttribute('href')==='#'+e.target.id))}})},{rootMargin:'-28% 0px -62% 0px'});targets.forEach(t=>io.observe(t))}
+ if(!reduce&&matchMedia('(hover:hover) and (pointer:fine)').matches){
+  document.querySelectorAll('.actions .btn,.contact .btn,.random-game').forEach(btn=>{
+   btn.addEventListener('pointermove',e=>{const r=btn.getBoundingClientRect(),x=(e.clientX-r.left-r.width/2)*.09,y=(e.clientY-r.top-r.height/2)*.09;btn.style.transform='translate('+x+'px,'+y+'px)'},{passive:true});
+   btn.addEventListener('pointerleave',()=>btn.style.transform='');
+  });
+  const card=document.querySelector('.hero-card');
+  if(card){card.addEventListener('pointermove',e=>{const r=card.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;card.style.transform='perspective(900px) rotateY('+(x*5)+'deg) rotateX('+(-y*5)+'deg) translateY(-2px)'},{passive:true});card.addEventListener('pointerleave',()=>card.style.transform='')}
+ }
+ const modal=document.getElementById('modal');
+ if(modal){const observer=new MutationObserver(()=>{if(modal.classList.contains('open')){document.body.style.overflow='hidden'}else{document.body.style.overflow=''}});observer.observe(modal,{attributes:true,attributeFilter:['class']})}
+ document.querySelectorAll('.game').forEach((card,i)=>{card.style.setProperty('--game-index',i);card.addEventListener('animationend',()=>card.classList.remove('game-launching'))});
 })();
 
 </script>
