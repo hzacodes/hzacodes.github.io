@@ -1,19 +1,14 @@
 <!DOCTYPE html>
-<html lang="en" class="scroll-smooth">
+<html lang="en" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>hzacodes — Developer & Arcade</title>
-  <meta name="description" content="Personal website and mini-game arcade of hza (hzacodes)." />
-
-  <!-- Tailwind CSS -->
+  <title>hza — hzacodes</title>
+  <meta name="description" content="Personal website and mini-game arcade by hza (hzacodes)." />
   <script src="https://cdn.tailwindcss.com"></script>
-
-  <!-- Google Fonts: Inter, Space Grotesk, JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
-
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
   <script>
     tailwind.config = {
       theme: {
@@ -21,1562 +16,878 @@
           fontFamily: {
             sans: ['Inter', 'sans-serif'],
             display: ['Space Grotesk', 'sans-serif'],
-            mono: ['JetBrains Mono', 'monospace'],
           },
           colors: {
             obsidian: '#070a09',
-            charcoal: '#111614',
-            surface: '#181f1c',
-            slateBorder: '#26322d',
+            surface: '#111614',
+            surfaceLight: '#181f1c',
             forest: '#0d2818',
-            forestLight: '#133a22',
-            emeraldAccent: '#10b981',
-            mintAccent: '#34d399',
+            emeraldGlow: '#10b981',
+            mint: '#34d399',
           }
         }
       }
-    };
+    }
   </script>
-
   <style>
-    /* Base styling & custom scrollbar */
-    :root {
-      color-scheme: dark;
-    }
-
-    body {
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
       background-color: #070a09;
-      color: #e5ece8;
-      font-family: 'Inter', sans-serif;
+      color: #f3f4f6;
       overflow-x: hidden;
+      scroll-behavior: smooth;
     }
 
-    ::-webkit-scrollbar {
-      width: 8px;
-    }
-    ::-webkit-scrollbar-track {
-      background: #070a09;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #26322d;
-      border-radius: 9999px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #10b981;
-    }
-
-    /* Ambient emerald radial glow */
-    .ambient-glow {
+    /* Animated subtle background canvas */
+    #bg-canvas {
       position: fixed;
       inset: 0;
-      pointer-events: none;
+      width: 100%;
+      height: 100%;
       z-index: 0;
-      background:
-        radial-gradient(600px circle at 15% 10%, rgba(16, 185, 129, 0.08), transparent 60%),
-        radial-gradient(500px circle at 85% 30%, rgba(19, 58, 34, 0.25), transparent 60%),
-        radial-gradient(650px circle at 50% 90%, rgba(16, 185, 129, 0.06), transparent 60%);
+      pointer-events: none;
     }
 
-    /* Glassmorphism panels */
-    .glass-card {
-      background: rgba(17, 22, 20, 0.72);
+    /* Floating Hamburger Button */
+    .hamburger-btn {
+      position: fixed;
+      top: 1.25rem;
+      right: 1.25rem;
+      z-index: 60;
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: rgba(17, 22, 20, 0.78);
       backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1px solid #26322d;
-      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+      border: 1px solid rgba(16, 185, 129, 0.25);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      cursor: pointer;
+      transition: all 0.25s ease;
     }
-    .glass-card:hover {
-      border-color: rgba(16, 185, 129, 0.45);
-      box-shadow: 0 10px 30px -12px rgba(16, 185, 129, 0.16);
+    .hamburger-btn:hover {
+      border-color: rgba(52, 211, 153, 0.65);
+      box-shadow: 0 0 20px rgba(16, 185, 129, 0.2);
     }
-
-    /* Smooth hamburger button animation */
     .hamburger-line {
-      display: block;
-      width: 24px;
+      width: 22px;
       height: 2px;
-      background-color: #e5ece8;
-      border-radius: 9999px;
-      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s ease, background-color 0.2s ease;
-      transform-origin: center;
+      background: #e5e7eb;
+      border-radius: 999px;
+      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.25s ease, background 0.25s ease;
     }
-    .hamburger-btn:hover .hamburger-line {
-      background-color: #34d399;
-    }
-    .hamburger-btn.is-open .line-1 {
+    .hamburger-btn.open .hamburger-line:nth-child(1) {
       transform: translateY(7px) rotate(45deg);
-      background-color: #34d399;
+      background: #34d399;
     }
-    .hamburger-btn.is-open .line-2 {
+    .hamburger-btn.open .hamburger-line:nth-child(2) {
       opacity: 0;
-      transform: scaleX(0.4);
     }
-    .hamburger-btn.is-open .line-3 {
+    .hamburger-btn.open .hamburger-line:nth-child(3) {
       transform: translateY(-7px) rotate(-45deg);
-      background-color: #34d399;
+      background: #34d399;
     }
 
-    /* Slide-in navigation drawer & staggered links */
+    /* Slide-in Drawer */
     .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(4px);
+      z-index: 50;
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.3s ease;
     }
-    .drawer-backdrop.is-open {
+    .drawer-backdrop.open {
       opacity: 1;
       pointer-events: auto;
     }
-    .drawer-panel {
+    .nav-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      height: 100%;
+      width: min(320px, 85vw);
+      background: rgba(11, 16, 14, 0.96);
+      backdrop-filter: blur(18px);
+      border-left: 1px solid rgba(16, 185, 129, 0.2);
+      z-index: 55;
+      padding: 5.5rem 1.75rem 2rem;
       transform: translateX(100%);
-      transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
     }
-    .drawer-panel.is-open {
-      transform: translateX(0);
-    }
-    .drawer-link {
-      opacity: 0;
-      transform: translateX(20px);
-      transition: opacity 0.3s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), color 0.2s ease, border-color 0.2s ease;
-    }
-    .drawer-panel.is-open .drawer-link {
-      opacity: 1;
+    .nav-drawer.open {
       transform: translateX(0);
     }
 
-    /* Reveal animation for sections */
-    .reveal-section {
+    /* Page View Transitions */
+    .page-view {
+      display: none;
       opacity: 0;
-      transform: translateY(18px);
-      transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+      transform: translateY(14px);
+      transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
     }
-    .reveal-section.visible {
+    .page-view.active {
+      display: block;
       opacity: 1;
       transform: translateY(0);
     }
 
-    /* Modal transition */
-    .modal-overlay {
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.25s ease;
+    /* Glass cards */
+    .glass-card {
+      background: rgba(17, 22, 20, 0.72);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      transition: border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
     }
-    .modal-overlay.is-open {
-      opacity: 1;
-      pointer-events: auto;
-    }
-    .modal-content {
-      transform: translateY(16px) scale(0.98);
-      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    .modal-overlay.is-open .modal-content {
-      transform: translateY(0) scale(1);
+    .glass-card:hover {
+      border-color: rgba(16, 185, 129, 0.4);
+      transform: translateY(-2px);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
     }
 
     /* Ad slot styling */
     .ad-slot {
+      border: 1px dashed rgba(16, 185, 129, 0.35);
       background: repeating-linear-gradient(
         -45deg,
-        rgba(17, 22, 20, 0.9),
-        rgba(17, 22, 20, 0.9) 10px,
-        rgba(24, 31, 28, 0.9) 10px,
-        rgba(24, 31, 28, 0.9) 20px
+        rgba(13, 40, 24, 0.25),
+        rgba(13, 40, 24, 0.25) 10px,
+        rgba(17, 22, 20, 0.35) 10px,
+        rgba(17, 22, 20, 0.35) 20px
       );
-      border: 1.5px dashed rgba(16, 185, 129, 0.4);
-      border-radius: 0.75rem;
+      color: #6ee7b7;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       text-align: center;
-      color: #8fa39a;
-    }
-
-    /* Memory card flip effect */
-    .memory-card {
-      perspective: 600px;
-    }
-    .memory-inner {
-      position: relative;
-      width: 100%;
-      height: 100%;
-      transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
-      transform-style: preserve-3d;
-    }
-    .memory-card.flipped .memory-inner,
-    .memory-card.matched .memory-inner {
-      transform: rotateY(180deg);
-    }
-    .memory-face {
-      position: absolute;
-      inset: 0;
-      backface-visibility: hidden;
-      border-radius: 0.75rem;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .memory-back {
-      transform: rotateY(180deg);
-    }
-
-    /* Snake canvas container */
-    #snakeCanvas {
-      background-color: #090e0c;
-      border: 1px solid #26322d;
-      border-radius: 0.75rem;
-      display: block;
-      margin: 0 auto;
-      max-width: 100%;
-      touch-action: none;
+      border-radius: 10px;
+      font-size: 0.75rem;
     }
   </style>
 </head>
-<body class="relative min-h-screen antialiased selection:bg-emeraldAccent/30 selection:text-mintAccent">
-  <!-- Ambient emerald radial glow -->
-  <div class="ambient-glow" aria-hidden="true"></div>
+<body class="font-sans antialiased min-h-screen flex flex-col">
 
-  <!-- Interactive background canvas for hero particles -->
-  <canvas id="bgCanvas" class="fixed inset-0 w-full h-full pointer-events-none z-0 opacity-60"></canvas>
+  <!-- Animated Background -->
+  <canvas id="bg-canvas"></canvas>
 
-  <!-- Floating Animated Hamburger Menu Button (no header bar) -->
-  <button
-    id="hamburgerBtn"
-    aria-label="Toggle navigation menu"
-    aria-expanded="false"
-    class="hamburger-btn fixed top-5 right-5 sm:top-6 sm:right-6 z-40 p-3 rounded-xl bg-charcoal/85 backdrop-blur-xl border border-emeraldAccent/35 hover:border-mintAccent/70 shadow-[0_8px_24px_rgba(0,0,0,0.5),0_0_20px_rgba(16,185,129,0.12)] flex flex-col justify-center gap-[5px] transition-all focus:outline-none focus:ring-2 focus:ring-emeraldAccent/50"
-  >
-    <span class="hamburger-line line-1"></span>
-    <span class="hamburger-line line-2"></span>
-    <span class="hamburger-line line-3"></span>
+  <!-- Floating Hamburger Menu Button -->
+  <button id="hamburger-btn" class="hamburger-btn" aria-label="Toggle Menu" aria-expanded="false">
+    <span class="hamburger-line"></span>
+    <span class="hamburger-line"></span>
+    <span class="hamburger-line"></span>
   </button>
 
-  <!-- Slide-In Glassmorphic Navigation Drawer -->
-  <div id="drawerBackdrop" class="drawer-backdrop fixed inset-0 z-50 bg-black/60 backdrop-blur-sm"></div>
-  <aside
-    id="drawerPanel"
-    aria-label="Slide-in navigation"
-    class="drawer-panel fixed top-0 right-0 bottom-0 z-50 w-72 sm:w-80 bg-charcoal/95 backdrop-blur-2xl border-l border-slateBorder p-6 flex flex-col justify-between shadow-2xl"
-  >
-    <div>
-      <div class="flex items-center justify-between pb-6 border-b border-slateBorder">
-        <div>
-          <p class="font-display font-bold text-lg text-white">Navigation</p>
-          <p class="font-mono text-xs text-emeraldAccent">hzacodes</p>
-        </div>
-        <button
-          id="drawerCloseBtn"
-          aria-label="Close navigation menu"
-          class="p-2 rounded-lg text-neutral-400 hover:text-mintAccent hover:bg-surface transition-colors"
-        >
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-          </svg>
-        </button>
-      </div>
+  <!-- Drawer Backdrop -->
+  <div id="drawer-backdrop" class="drawer-backdrop"></div>
 
-      <nav class="mt-6 flex flex-col gap-2">
-        <a href="#home" style="transition-delay: 60ms;" class="drawer-link px-4 py-3 rounded-xl text-base font-medium text-neutral-200 hover:text-mintAccent hover:bg-forest/60 border border-transparent hover:border-emeraldAccent/30 flex items-center justify-between">
-          <span>Home</span>
-          <span class="font-mono text-xs text-neutral-500">01</span>
-        </a>
-        <a href="#arcade" style="transition-delay: 110ms;" class="drawer-link px-4 py-3 rounded-xl text-base font-medium text-neutral-200 hover:text-mintAccent hover:bg-forest/60 border border-transparent hover:border-emeraldAccent/30 flex items-center justify-between">
-          <span>Mini Games</span>
-          <span class="font-mono text-xs text-emeraldAccent">6</span>
-        </a>
-        <a href="#projects" style="transition-delay: 160ms;" class="drawer-link px-4 py-3 rounded-xl text-base font-medium text-neutral-200 hover:text-mintAccent hover:bg-forest/60 border border-transparent hover:border-emeraldAccent/30 flex items-center justify-between">
-          <span>Projects</span>
-          <span class="font-mono text-xs text-neutral-500">03</span>
-        </a>
-        <a href="#about" style="transition-delay: 210ms;" class="drawer-link px-4 py-3 rounded-xl text-base font-medium text-neutral-200 hover:text-mintAccent hover:bg-forest/60 border border-transparent hover:border-emeraldAccent/30 flex items-center justify-between">
-          <span>About</span>
-          <span class="font-mono text-xs text-neutral-500">04</span>
-        </a>
-        <a href="#contact" style="transition-delay: 260ms;" class="drawer-link px-4 py-3 rounded-xl text-base font-medium text-neutral-200 hover:text-mintAccent hover:bg-forest/60 border border-transparent hover:border-emeraldAccent/30 flex items-center justify-between">
-          <span>Contact</span>
-          <span class="font-mono text-xs text-neutral-500">05</span>
-        </a>
+  <!-- Slide-in Navigation Drawer -->
+  <aside id="nav-drawer" class="nav-drawer" aria-label="Main Navigation">
+    <div>
+      <div class="font-display text-2xl font-bold tracking-tight text-white mb-6">
+        hza<span class="text-emerald-400">codes</span>
+      </div>
+      <nav class="flex flex-col gap-2">
+        <button data-nav="home" class="nav-link text-left px-4 py-3 rounded-xl text-base font-medium text-gray-200 hover:bg-emerald-500/10 hover:text-emerald-300 transition">Home</button>
+        <button data-nav="about" class="nav-link text-left px-4 py-3 rounded-xl text-base font-medium text-gray-200 hover:bg-emerald-500/10 hover:text-emerald-300 transition">About</button>
+        <button data-nav="games" class="nav-link text-left px-4 py-3 rounded-xl text-base font-medium text-gray-200 hover:bg-emerald-500/10 hover:text-emerald-300 transition">Mini Games</button>
+        <button data-nav="projects" class="nav-link text-left px-4 py-3 rounded-xl text-base font-medium text-gray-200 hover:bg-emerald-500/10 hover:text-emerald-300 transition">Projects</button>
+        <button data-nav="contact" class="nav-link text-left px-4 py-3 rounded-xl text-base font-medium text-gray-200 hover:bg-emerald-500/10 hover:text-emerald-300 transition">Contact</button>
       </nav>
     </div>
-
-    <div class="pt-6 border-t border-slateBorder">
-      <div class="p-3.5 rounded-xl bg-forest/40 border border-emeraldAccent/25">
-        <p class="font-mono text-[11px] text-mintAccent mb-1">// STATUS</p>
-        <p class="text-xs text-neutral-300 leading-relaxed">
-          All 6 mini games include responsive IAB ad slots ready for monetization.
-        </p>
-      </div>
+    <div class="text-xs text-gray-500 border-t border-white/10 pt-4">
+      © <span id="drawer-year"></span> hzacodes
     </div>
   </aside>
 
-  <!-- Main Content -->
-  <main class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6">
+  <!-- Main Content Wrapper (pushed up next to hamburger menu) -->
+  <main class="relative z-10 flex-1 w-full max-w-6xl mx-auto px-5 sm:px-8 pt-6 pb-16">
 
-    <!-- 1. HERO / HOME SECTION -->
-    <section id="home" class="pt-20 pb-20 sm:pt-28 sm:pb-28 flex flex-col items-start justify-center min-h-[82vh]">
-      <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-forest/70 border border-emeraldAccent/35 mb-6">
-        <span class="w-2 h-2 rounded-full bg-mintAccent animate-pulse"></span>
-        <span class="font-mono text-xs text-mintAccent tracking-wide">Developer & Creator</span>
-      </div>
-
-      <h1 class="font-display font-bold text-4xl sm:text-6xl lg:text-7xl tracking-tight text-white leading-[1.08] max-w-4xl">
-        Hey, I’m <span class="text-transparent bg-clip-text bg-gradient-to-r from-mintAccent via-emeraldAccent to-teal-300">hza</span>.
-      </h1>
-
-      <p class="mt-6 text-base sm:text-lg text-neutral-300 max-w-2xl leading-relaxed">
-        I build clean, fast, and interactive web experiences. Explore my personal projects below or jump straight into the arcade to play six browser mini games.
-      </p>
-
-      <div class="mt-8 flex flex-wrap items-center gap-4">
-        <a
-          href="#arcade"
-          class="px-6 py-3.5 rounded-xl bg-emeraldAccent hover:bg-mintAccent text-obsidian font-display font-semibold text-sm sm:text-base transition-all shadow-[0_0_25px_rgba(16,185,129,0.28)] hover:shadow-[0_0_32px_rgba(52,211,153,0.4)] hover:-translate-y-0.5 flex items-center gap-2"
-        >
-          <span>Play Mini Games</span>
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
-          </svg>
-        </a>
-        <a
-          href="#projects"
-          class="px-6 py-3.5 rounded-xl bg-charcoal hover:bg-surface border border-slateBorder hover:border-emeraldAccent/50 text-neutral-200 hover:text-white font-display font-semibold text-sm sm:text-base transition-all hover:-translate-y-0.5"
-        >
-          View Projects
-        </a>
-      </div>
-
-      <!-- Quick Stats Row -->
-      <div class="mt-14 grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 w-full max-w-3xl">
-        <div class="glass-card rounded-2xl p-4">
-          <p class="font-mono text-xs text-neutral-400">MINI GAMES</p>
-          <p class="font-display font-bold text-2xl text-mintAccent mt-1">06</p>
-        </div>
-        <div class="glass-card rounded-2xl p-4">
-          <p class="font-mono text-xs text-neutral-400">AD SLOTS</p>
-          <p class="font-display font-bold text-2xl text-white mt-1">3 / game</p>
-        </div>
-        <div class="glass-card rounded-2xl p-4">
-          <p class="font-mono text-xs text-neutral-400">ORIGIN</p>
-          <p class="font-display font-bold text-2xl text-white mt-1">2021</p>
-        </div>
-        <div class="glass-card rounded-2xl p-4">
-          <p class="font-mono text-xs text-neutral-400">STACK</p>
-          <p class="font-display font-bold text-lg text-emeraldAccent mt-1.5">HTML/CSS/JS</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- 2. ABOUT SECTION -->
-    <section id="about" class="py-16 sm:py-24 border-t border-slateBorder/70 reveal-section">
-      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
-        <div>
-          <p class="font-mono text-xs text-emeraldAccent tracking-widest uppercase mb-2">// About Me</p>
-          <h2 class="font-display font-bold text-3xl sm:text-4xl text-white tracking-tight">About hza</h2>
-        </div>
-        <p class="text-sm text-neutral-400 max-w-md">
-          Focused on modern web development, responsive interfaces, and fun interactive browser experiments.
+    <!-- PAGE: HOME -->
+    <section id="page-home" class="page-view active">
+      <div class="max-w-3xl pr-16">
+        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-medium bg-emerald-500/10 border border-emerald-500/25 text-emerald-300 mb-4">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          hzacodes
+        </span>
+        <h1 class="font-display text-4xl sm:text-6xl font-bold tracking-tight text-white leading-tight mb-4">
+          Hey, I’m <span class="text-emerald-400">hza</span>.
+        </h1>
+        <p class="text-gray-300 text-base sm:text-lg leading-relaxed mb-7">
+          I build clean, fast, and interactive web experiences. Explore my projects or jump straight into the arcade to play six browser mini games.
         </p>
-      </div>
-
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
-        <div class="glass-card rounded-2xl p-6">
-          <div class="w-10 h-10 rounded-xl bg-forest border border-emeraldAccent/30 flex items-center justify-center text-mintAccent mb-4">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
-            </svg>
-          </div>
-          <h3 class="font-display font-semibold text-lg text-white mb-2">Web Development</h3>
-          <p class="text-sm text-neutral-400 leading-relaxed">
-            I enjoy building sleek, responsive sites and interactive tools from the ground up using HTML, CSS, and JavaScript.
-          </p>
-        </div>
-
-        <div class="glass-card rounded-2xl p-6">
-          <div class="w-10 h-10 rounded-xl bg-forest border border-emeraldAccent/30 flex items-center justify-center text-mintAccent mb-4">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
-              <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-          </div>
-          <h3 class="font-display font-semibold text-lg text-white mb-2">Interactive Arcade</h3>
-          <p class="text-sm text-neutral-400 leading-relaxed">
-            Six responsive browser games built right into this site—complete with local high scores, smooth animations, and touch + keyboard support.
-          </p>
-        </div>
-
-        <div class="glass-card rounded-2xl p-6">
-          <div class="w-10 h-10 rounded-xl bg-forest border border-emeraldAccent/30 flex items-center justify-center text-mintAccent mb-4">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z" />
-            </svg>
-          </div>
-          <h3 class="font-display font-semibold text-lg text-white mb-2">Ready for Ad Slots</h3>
-          <p class="text-sm text-neutral-400 leading-relaxed">
-            Every game modal features clearly marked, standard IAB ad placeholders (<span class="font-mono text-mintAccent">728×90</span>, <span class="font-mono text-mintAccent">320×50</span>, and <span class="font-mono text-mintAccent">300×250</span>) so you can drop in ad code anytime.
-          </p>
-        </div>
-      </div>
-    </section>
-
-    <!-- 3. ARCADE / MINI GAMES SECTION -->
-    <section id="arcade" class="py-16 sm:py-24 border-t border-slateBorder/70 reveal-section">
-      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
-        <div>
-          <p class="font-mono text-xs text-emeraldAccent tracking-widest uppercase mb-2">// Interactive Arcade</p>
-          <h2 class="font-display font-bold text-3xl sm:text-4xl text-white tracking-tight">Mini Games</h2>
-        </div>
-        <p class="text-sm text-neutral-400 max-w-md">
-          Click any game below to launch the interactive Game Modal with responsive ad slots included.
-        </p>
-      </div>
-
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-        <!-- Game 1: Snake -->
-        <button data-game="snake" class="game-launch-card glass-card rounded-2xl p-6 text-left group flex flex-col justify-between min-h-[195px]">
-          <div>
-            <div class="flex items-center justify-between mb-4">
-              <span class="w-11 h-11 rounded-xl bg-forest border border-emeraldAccent/35 flex items-center justify-center text-xl">🐍</span>
-              <span class="font-mono text-[11px] px-2.5 py-1 rounded-full bg-surface border border-slateBorder text-mintAccent">ARCADE</span>
-            </div>
-            <h3 class="font-display font-bold text-xl text-white group-hover:text-mintAccent transition-colors">Snake</h3>
-            <p class="text-sm text-neutral-400 mt-1.5 leading-relaxed">Classic grid-based snake with high score tracking, keyboard arrows, and mobile controls.</p>
-          </div>
-          <div class="mt-5 flex items-center justify-between text-xs font-mono text-emeraldAccent">
-            <span>High Score: <span id="cardSnakeBest">0</span></span>
-            <span class="group-hover:translate-x-1 transition-transform">Play →</span>
-          </div>
-        </button>
-
-        <!-- Game 2: Tic-Tac-Toe -->
-        <button data-game="tictactoe" class="game-launch-card glass-card rounded-2xl p-6 text-left group flex flex-col justify-between min-h-[195px]">
-          <div>
-            <div class="flex items-center justify-between mb-4">
-              <span class="w-11 h-11 rounded-xl bg-forest border border-emeraldAccent/35 flex items-center justify-center text-xl">❌</span>
-              <span class="font-mono text-[11px] px-2.5 py-1 rounded-full bg-surface border border-slateBorder text-mintAccent">STRATEGY</span>
-            </div>
-            <h3 class="font-display font-bold text-xl text-white group-hover:text-mintAccent transition-colors">Tic-Tac-Toe</h3>
-            <p class="text-sm text-neutral-400 mt-1.5 leading-relaxed">Challenge a smart AI opponent or switch to 2-Player local mode with win highlights.</p>
-          </div>
-          <div class="mt-5 flex items-center justify-between text-xs font-mono text-emeraldAccent">
-            <span>AI & 2P Mode</span>
-            <span class="group-hover:translate-x-1 transition-transform">Play →</span>
-          </div>
-        </button>
-
-        <!-- Game 3: Memory Match -->
-        <button data-game="memory" class="game-launch-card glass-card rounded-2xl p-6 text-left group flex flex-col justify-between min-h-[195px]">
-          <div>
-            <div class="flex items-center justify-between mb-4">
-              <span class="w-11 h-11 rounded-xl bg-forest border border-emeraldAccent/35 flex items-center justify-center text-xl">🧠</span>
-              <span class="font-mono text-[11px] px-2.5 py-1 rounded-full bg-surface border border-slateBorder text-mintAccent">PUZZLE</span>
-            </div>
-            <h3 class="font-display font-bold text-xl text-white group-hover:text-mintAccent transition-colors">Memory Match</h3>
-            <p class="text-sm text-neutral-400 mt-1.5 leading-relaxed">Flip cards to match coding & arcade pairs. Tracks your total moves and elapsed time.</p>
-          </div>
-          <div class="mt-5 flex items-center justify-between text-xs font-mono text-emeraldAccent">
-            <span>8 Pairs</span>
-            <span class="group-hover:translate-x-1 transition-transform">Play →</span>
-          </div>
-        </button>
-
-        <!-- Game 4: Reaction Time -->
-        <button data-game="reaction" class="game-launch-card glass-card rounded-2xl p-6 text-left group flex flex-col justify-between min-h-[195px]">
-          <div>
-            <div class="flex items-center justify-between mb-4">
-              <span class="w-11 h-11 rounded-xl bg-forest border border-emeraldAccent/35 flex items-center justify-center text-xl">⚡</span>
-              <span class="font-mono text-[11px] px-2.5 py-1 rounded-full bg-surface border border-slateBorder text-mintAccent">REFLEX</span>
-            </div>
-            <h3 class="font-display font-bold text-xl text-white group-hover:text-mintAccent transition-colors">Reaction Time</h3>
-            <p class="text-sm text-neutral-400 mt-1.5 leading-relaxed">Wait for the panel to flash emerald green and click immediately. Measures speed in ms.</p>
-          </div>
-          <div class="mt-5 flex items-center justify-between text-xs font-mono text-emeraldAccent">
-            <span>Best: <span id="cardReactionBest">--</span></span>
-            <span class="group-hover:translate-x-1 transition-transform">Play →</span>
-          </div>
-        </button>
-
-        <!-- Game 5: Number Guesser -->
-        <button data-game="guesser" class="game-launch-card glass-card rounded-2xl p-6 text-left group flex flex-col justify-between min-h-[195px]">
-          <div>
-            <div class="flex items-center justify-between mb-4">
-              <span class="w-11 h-11 rounded-xl bg-forest border border-emeraldAccent/35 flex items-center justify-center text-xl">🔢</span>
-              <span class="font-mono text-[11px] px-2.5 py-1 rounded-full bg-surface border border-slateBorder text-mintAccent">LOGIC</span>
-            </div>
-            <h3 class="font-display font-bold text-xl text-white group-hover:text-mintAccent transition-colors">Number Guesser</h3>
-            <p class="text-sm text-neutral-400 mt-1.5 leading-relaxed">Guess the secret number between 1 and 100 with higher/lower hints and attempt history.</p>
-          </div>
-          <div class="mt-5 flex items-center justify-between text-xs font-mono text-emeraldAccent">
-            <span>1–100 Range</span>
-            <span class="group-hover:translate-x-1 transition-transform">Play →</span>
-          </div>
-        </button>
-
-        <!-- Game 6: Whack-a-Node -->
-        <button data-game="whack" class="game-launch-card glass-card rounded-2xl p-6 text-left group flex flex-col justify-between min-h-[195px]">
-          <div>
-            <div class="flex items-center justify-between mb-4">
-              <span class="w-11 h-11 rounded-xl bg-forest border border-emeraldAccent/35 flex items-center justify-center text-xl">🟢</span>
-              <span class="font-mono text-[11px] px-2.5 py-1 rounded-full bg-surface border border-slateBorder text-mintAccent">SPEED</span>
-            </div>
-            <h3 class="font-display font-bold text-xl text-white group-hover:text-mintAccent transition-colors">Whack-a-Node</h3>
-            <p class="text-sm text-neutral-400 mt-1.5 leading-relaxed">Hit as many lit emerald nodes as possible before the 30-second countdown reaches zero.</p>
-          </div>
-          <div class="mt-5 flex items-center justify-between text-xs font-mono text-emeraldAccent">
-            <span>Best: <span id="cardWhackBest">0</span></span>
-            <span class="group-hover:translate-x-1 transition-transform">Play →</span>
-          </div>
-        </button>
-      </div>
-    </section>
-
-    <!-- 4. PROJECTS & ARCHIVE SEARCH SECTION -->
-    <section id="projects" class="py-16 sm:py-24 border-t border-slateBorder/70 reveal-section">
-    <!-- 4. PROJECTS & SEARCH SECTION -->
-    <section id="projects" class="py-16 sm:py-24 border-t border-slateBorder/70 reveal-section">
-      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
-        <div>
-          <p class="font-mono text-xs text-emeraldAccent tracking-widest uppercase mb-2">// Showcase</p>
-          <h2 class="font-display font-bold text-3xl sm:text-4xl text-white tracking-tight">Personal Projects</h2>
-        </div>
-
-        <!-- Quick Search Bar -->
-        <div class="relative w-full md:w-80">
-          <svg class="w-4 h-4 text-neutral-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
-          </svg>
-          <input
-            id="projectSearch"
-            type="text"
-            placeholder="Search projects (e.g. Calculator, Quiz)..."
-            class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-charcoal border border-slateBorder text-sm text-white placeholder-neutral-500 focus:outline-none focus:border-emeraldAccent transition-colors"
-          />
-        </div>
-      </div>
-
-      <div id="projectsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-        <!-- Populated dynamically by JS -->
-      </div>
-      <p id="noProjectsMsg" class="hidden text-center text-sm text-neutral-500 py-10 font-mono">
-        No projects matched your search.
-      </p>
-    </section>
-
-    <!-- 5. CONTACT SECTION -->
-    <section id="contact" class="py-16 sm:py-20 border-t border-slateBorder/70 reveal-section">
-      <div class="glass-card rounded-3xl p-8 sm:p-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-        <div>
-          <p class="font-mono text-xs text-emeraldAccent tracking-widest uppercase mb-2">// Connect</p>
-          <h2 class="font-display font-bold text-2xl sm:text-3xl text-white">Find me around the web</h2>
-          <p class="text-sm text-neutral-400 mt-2 max-w-lg">
-            Reach out or check out my work via GitHub, Discord, or Email.
-          </p>
-        </div>
         <div class="flex flex-wrap gap-3">
-          <a href="#" class="px-5 py-2.5 rounded-xl bg-surface hover:bg-forest border border-slateBorder hover:border-emeraldAccent/50 text-sm font-medium text-white transition-colors">
-            GitHub
-          </a>
-          <a href="#" class="px-5 py-2.5 rounded-xl bg-surface hover:bg-forest border border-slateBorder hover:border-emeraldAccent/50 text-sm font-medium text-white transition-colors">
-            Discord
-          </a>
-          <a href="mailto:hello@example.com" class="px-5 py-2.5 rounded-xl bg-surface hover:bg-forest border border-slateBorder hover:border-emeraldAccent/50 text-sm font-medium text-white transition-colors">
-            Email
-          </a>
+          <button onclick="navigateTo('games')" class="px-6 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-obsidian font-semibold transition shadow-lg shadow-emerald-500/20">
+            Play Mini Games →
+          </button>
+          <button onclick="navigateTo('projects')" class="px-6 py-3 rounded-xl bg-surfaceLight hover:bg-white/10 border border-white/10 text-white font-semibold transition">
+            View Projects
+          </button>
+        </div>
+      </div>
+
+      <!-- Quick Highlights -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-12">
+        <div class="glass-card rounded-2xl p-5 cursor-pointer" onclick="navigateTo('games')">
+          <div class="text-emerald-400 font-display text-2xl font-bold mb-1">6</div>
+          <div class="text-white font-semibold mb-1">Playable Mini Games</div>
+          <p class="text-sm text-gray-400">Snake, Tic-Tac-Toe, Memory Match, Reaction Test, Number Guesser & Whack-a-Node.</p>
+        </div>
+        <div class="glass-card rounded-2xl p-5 cursor-pointer" onclick="navigateTo('projects')">
+          <div class="text-emerald-400 font-display text-2xl font-bold mb-1">Archive</div>
+          <div class="text-white font-semibold mb-1">Searchable Projects</div>
+          <p class="text-sm text-gray-400">Filter through experiments, tools, and web builds in one place.</p>
+        </div>
+        <div class="glass-card rounded-2xl p-5 cursor-pointer" onclick="navigateTo('about')">
+          <div class="text-emerald-400 font-display text-2xl font-bold mb-1">Fast</div>
+          <div class="text-white font-semibold mb-1">Zero Bloat</div>
+          <p class="text-sm text-gray-400">Built cleanly with HTML, CSS, and JavaScript—responsive on every device.</p>
         </div>
       </div>
     </section>
+
+    <!-- PAGE: ABOUT -->
+    <section id="page-about" class="page-view">
+      <div class="max-w-3xl pr-16 mb-8">
+        <h2 class="font-display text-3xl sm:text-4xl font-bold text-white mb-3">About <span class="text-emerald-400">hza</span></h2>
+        <p class="text-gray-300 text-base sm:text-lg leading-relaxed">
+          I’m a developer and creator who enjoys turning simple ideas into smooth, interactive web apps and browser games.
+        </p>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+        <div class="glass-card rounded-2xl p-6">
+          <h3 class="font-display text-xl font-bold text-white mb-3">What I Build</h3>
+          <ul class="space-y-2 text-gray-300 text-sm sm:text-base">
+            <li>• Clean, responsive front-end websites</li>
+            <li>• Interactive JavaScript mini games & tools</li>
+            <li>• Minimalist dark-mode UI experiments</li>
+          </ul>
+        </div>
+        <div class="glass-card rounded-2xl p-6">
+          <h3 class="font-display text-xl font-bold text-white mb-3">Core Stack</h3>
+          <div class="flex flex-wrap gap-2">
+            <span class="px-3 py-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-300 text-sm">HTML5</span>
+            <span class="px-3 py-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-300 text-sm">CSS3 / Tailwind</span>
+            <span class="px-3 py-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-300 text-sm">JavaScript</span>
+            <span class="px-3 py-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-300 text-sm">Canvas API</span>
+            <span class="px-3 py-1.5 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-300 text-sm">GitHub Pages</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE: MINI GAMES -->
+    <section id="page-games" class="page-view">
+      <div class="pr-16 mb-8">
+        <h2 class="font-display text-3xl sm:text-4xl font-bold text-white mb-2">Mini <span class="text-emerald-400">Games</span></h2>
+        <p class="text-gray-400">Pick a game to launch the interactive modal with built-in ad slots.</p>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div class="glass-card rounded-2xl p-6 flex flex-col justify-between">
+          <div>
+            <div class="text-2xl mb-3">🐍</div>
+            <h3 class="font-display text-xl font-bold text-white mb-1">Snake</h3>
+            <p class="text-sm text-gray-400 mb-5">Classic grid snake with keyboard & mobile arrow controls.</p>
+          </div>
+          <button onclick="openGame('snake')" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-obsidian font-semibold transition">Play Snake</button>
+        </div>
+
+        <div class="glass-card rounded-2xl p-6 flex flex-col justify-between">
+          <div>
+            <div class="text-2xl mb-3">❌</div>
+            <h3 class="font-display text-xl font-bold text-white mb-1">Tic-Tac-Toe</h3>
+            <p class="text-sm text-gray-400 mb-5">Play against a smart bot or a friend on the same device.</p>
+          </div>
+          <button onclick="openGame('ttt')" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-obsidian font-semibold transition">Play Tic-Tac-Toe</button>
+        </div>
+
+        <div class="glass-card rounded-2xl p-6 flex flex-col justify-between">
+          <div>
+            <div class="text-2xl mb-3">🧠</div>
+            <h3 class="font-display text-xl font-bold text-white mb-1">Memory Match</h3>
+            <p class="text-sm text-gray-400 mb-5">Flip the hzacodes cards and match every pair in as few moves as possible.</p>
+          </div>
+          <button onclick="openGame('memory')" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-obsidian font-semibold transition">Play Memory Match</button>
+        </div>
+
+        <div class="glass-card rounded-2xl p-6 flex flex-col justify-between">
+          <div>
+            <div class="text-2xl mb-3">⚡</div>
+            <h3 class="font-display text-xl font-bold text-white mb-1">Reaction Test</h3>
+            <p class="text-sm text-gray-400 mb-5">Wait for the flash of emerald green and click as fast as you can.</p>
+          </div>
+          <button onclick="openGame('reaction')" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-obsidian font-semibold transition">Play Reaction Test</button>
+        </div>
+
+        <div class="glass-card rounded-2xl p-6 flex flex-col justify-between">
+          <div>
+            <div class="text-2xl mb-3">🔢</div>
+            <h3 class="font-display text-xl font-bold text-white mb-1">Number Guesser</h3>
+            <p class="text-sm text-gray-400 mb-5">Guess the hidden number between 1 and 100 with live hints.</p>
+          </div>
+          <button onclick="openGame('guess')" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-obsidian font-semibold transition">Play Number Guesser</button>
+        </div>
+
+        <div class="glass-card rounded-2xl p-6 flex flex-col justify-between">
+          <div>
+            <div class="text-2xl mb-3">🎯</div>
+            <h3 class="font-display text-xl font-bold text-white mb-1">Whack-a-Node</h3>
+            <p class="text-sm text-gray-400 mb-5">Hit as many glowing nodes as you can before the 20-second timer ends.</p>
+          </div>
+          <button onclick="openGame('whack')" class="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-obsidian font-semibold transition">Play Whack-a-Node</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE: PROJECTS -->
+    <section id="page-projects" class="page-view">
+      <div class="pr-16 mb-6">
+        <h2 class="font-display text-3xl sm:text-4xl font-bold text-white mb-2">Projects & <span class="text-emerald-400">Archive</span></h2>
+        <p class="text-gray-400 mb-4">Search through past web experiments and builds.</p>
+        <input id="project-search" type="text" placeholder="Search projects..." class="w-full max-w-md px-4 py-2.5 rounded-xl bg-surface border border-white/10 text-white placeholder-gray-500 focus:outline-none focus:border-emerald-400 transition" />
+      </div>
+      <div id="projects-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div class="project-card glass-card rounded-2xl p-5" data-title="calculator math tool utility">
+          <div class="text-xs text-emerald-400 font-semibold mb-1">Utility</div>
+          <h3 class="font-display text-lg font-bold text-white mb-1">Calculator</h3>
+          <p class="text-sm text-gray-400">A lightweight browser calculator built with clean HTML, CSS, and JS.</p>
+        </div>
+        <div class="project-card glass-card rounded-2xl p-5" data-title="hot air balloon animation canvas">
+          <div class="text-xs text-emerald-400 font-semibold mb-1">Experiment</div>
+          <h3 class="font-display text-lg font-bold text-white mb-1">Hot Air Balloon</h3>
+          <p class="text-sm text-gray-400">Interactive floating animation experiment.</p>
+        </div>
+        <div class="project-card glass-card rounded-2xl p-5" data-title="true or false quiz game trivia">
+          <div class="text-xs text-emerald-400 font-semibold mb-1">Game</div>
+          <h3 class="font-display text-lg font-bold text-white mb-1">True or False</h3>
+          <p class="text-sm text-gray-400">Quick-fire trivia page testing random facts.</p>
+        </div>
+        <div class="project-card glass-card rounded-2xl p-5" data-title="wings of fire fan page">
+          <div class="text-xs text-emerald-400 font-semibold mb-1">Page</div>
+          <h3 class="font-display text-lg font-bold text-white mb-1">Wings of Fire</h3>
+          <p class="text-sm text-gray-400">Themed web page experiment with custom styling.</p>
+        </div>
+        <div class="project-card glass-card rounded-2xl p-5" data-title="hotlist links directory">
+          <div class="text-xs text-emerald-400 font-semibold mb-1">Directory</div>
+          <h3 class="font-display text-lg font-bold text-white mb-1">Hotlist</h3>
+          <p class="text-sm text-gray-400">Curated list of favorite sites and coding resources.</p>
+        </div>
+        <div class="project-card glass-card rounded-2xl p-5" data-title="sandbox testing background ui">
+          <div class="text-xs text-emerald-400 font-semibold mb-1">Lab</div>
+          <h3 class="font-display text-lg font-bold text-white mb-1">UI Sandbox</h3>
+          <p class="text-sm text-gray-400">Playground for testing backgrounds, transitions, and layouts.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE: CONTACT -->
+    <section id="page-contact" class="page-view">
+      <div class="max-w-2xl pr-16">
+        <h2 class="font-display text-3xl sm:text-4xl font-bold text-white mb-2">Get in <span class="text-emerald-400">Touch</span></h2>
+        <p class="text-gray-400 mb-6">Find me around the web or drop a quick message.</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <a href="https://github.com/hzacodes" target="_blank" rel="noopener noreferrer" class="glass-card rounded-2xl p-5 block">
+            <div class="text-emerald-400 font-semibold mb-1">GitHub</div>
+            <div class="text-white text-sm">@hzacodes</div>
+          </a>
+          <div class="glass-card rounded-2xl p-5">
+            <div class="text-emerald-400 font-semibold mb-1">Web</div>
+            <div class="text-white text-sm">hzacodes.github.io</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
   </main>
 
-  <!-- FOOTER -->
-  <footer class="relative z-10 border-t border-slateBorder bg-obsidian/90 mt-12">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-12 grid grid-cols-1 sm:grid-cols-3 gap-8 text-sm">
-      <!-- Column 1: Pages -->
-      <div>
-        <h3 class="font-display font-semibold text-white mb-4 pb-2 border-b border-slateBorder">Pages</h3>
-        <ul class="space-y-2.5 text-neutral-400">
-          <li><a href="#home" class="hover:text-mintAccent transition-colors">Home</a></li>
-          <li><a href="#arcade" class="hover:text-mintAccent transition-colors">Mini Games</a></li>
-          <li><a href="#projects" class="hover:text-mintAccent transition-colors">Projects</a></li>
-          <li><a href="#about" class="hover:text-mintAccent transition-colors">About</a></li>
-        </ul>
-      </div>
-
-      <!-- Column 2: Contact -->
-      <div>
-        <h3 class="font-display font-semibold text-white mb-4 pb-2 border-b border-slateBorder">Contact</h3>
-        <ul class="space-y-2.5 text-neutral-400">
-          <li><a href="#" class="hover:text-mintAccent transition-colors">GitHub</a></li>
-          <li><a href="#" class="hover:text-mintAccent transition-colors">Discord</a></li>
-          <li><a href="mailto:hello@example.com" class="hover:text-mintAccent transition-colors">Email</a></li>
-        </ul>
-      </div>
-
-      <!-- Column 3: Built With -->
-      <div>
-        <h3 class="font-display font-semibold text-white mb-4 pb-2 border-b border-slateBorder">Tech Stack</h3>
-        <ul class="space-y-2.5 text-neutral-400">
-          <li><span class="text-neutral-400">HTML5, CSS3 & JavaScript</span></li>
-          <li><span class="text-neutral-400">Tailwind CSS</span></li>
-          <li><span class="text-neutral-400">Google Fonts</span></li>
-        </ul>
-      </div>
-    </div>
-
-    <div class="border-t border-slateBorder/70 py-5 text-center text-xs font-mono text-neutral-500">
-      © 2026 hzacodes • All rights reserved.
-    </div>
-  </footer>
-
-  <!-- GAME MODAL WITH RESPONSIVE IAB AD SLOTS -->
-  <div
-    id="gameModal"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="modalGameTitle"
-    class="modal-overlay fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-2 sm:p-4 overflow-y-auto"
-  >
-    <div class="modal-content w-full max-w-5xl bg-charcoal border border-slateBorder rounded-2xl shadow-2xl overflow-hidden my-auto">
+  <!-- GAME MODAL WITH RESPONSIVE AD SLOTS -->
+  <div id="game-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-md p-3 sm:p-5 overflow-y-auto">
+    <div class="w-full max-w-5xl bg-[#0e1412] border border-emerald-500/30 rounded-2xl shadow-2xl overflow-hidden my-auto">
       <!-- Modal Header -->
-      <div class="flex items-center justify-between px-4 sm:px-6 py-3.5 border-b border-slateBorder bg-obsidian/70">
-        <div class="flex items-center gap-3">
-          <span id="modalGameIcon" class="text-xl">🎮</span>
-          <div>
-            <h3 id="modalGameTitle" class="font-display font-bold text-lg text-white leading-tight">Game Title</h3>
-            <p id="modalGameSubtitle" class="font-mono text-[11px] text-emeraldAccent">Arcade Mode</p>
-          </div>
-        </div>
-        <button
-          id="closeModalBtn"
-          aria-label="Close game modal"
-          class="p-2 rounded-xl bg-surface hover:bg-forest border border-slateBorder hover:border-emeraldAccent/50 text-neutral-300 hover:text-mintAccent transition-colors"
-        >
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
-          </svg>
-        </button>
+      <div class="flex items-center justify-between px-5 py-3.5 border-b border-white/10">
+        <h3 id="game-modal-title" class="font-display text-xl font-bold text-white">Game</h3>
+        <button onclick="closeGame()" class="px-3 py-1.5 rounded-lg bg-white/5 hover:bg-red-500/20 text-gray-300 hover:text-red-300 text-sm font-medium transition">✕ Close</button>
       </div>
 
-      <!-- Modal Body -->
-      <div class="p-3 sm:p-5 space-y-4">
-        <!-- AD SLOT 1: TOP LEADERBOARD BANNER (728x90 Desktop / 320x50 Mobile) -->
-        <div class="flex justify-center">
-          <!-- Desktop Leaderboard 728x90 -->
-          <div class="ad-slot hidden sm:flex w-[728px] max-w-full h-[90px] px-3">
-            <span class="font-mono text-xs font-semibold text-mintAccent">AD SLOT — 728 × 90 px</span>
-            <span class="text-[11px] text-neutral-400">Top Leaderboard Banner (Desktop) • Paste AdSense snippet here</span>
-          </div>
-          <!-- Mobile Banner 320x50 -->
-          <div class="ad-slot flex sm:hidden w-[320px] max-w-full h-[50px] px-2">
-            <span class="font-mono text-[11px] font-semibold text-mintAccent">AD SLOT — 320 × 50 px</span>
-            <span class="text-[10px] text-neutral-400">Mobile Top Banner</span>
-          </div>
+      <div class="p-4 sm:p-5 space-y-4">
+        <!-- Top Ad Slot (728x90 Desktop / 320x50 Mobile) -->
+        <div class="ad-slot mx-auto w-[320px] h-[50px] md:w-[728px] md:h-[90px] max-w-full">
+          <span class="font-semibold text-emerald-300">TOP AD SLOT</span>
+          <span class="text-[10px] opacity-80">Desktop: 728 × 90 px • Mobile: 320 × 50 px</span>
         </div>
 
-        <!-- Middle Area: Game Container + Right Sidebar Ad Slot -->
+        <!-- Game Area + Side Ad Slot -->
         <div class="flex flex-col lg:flex-row gap-4 items-center lg:items-start justify-center">
-          <!-- Playable Game Area -->
-          <div class="w-full flex-1 bg-obsidian border border-slateBorder rounded-2xl p-4 min-h-[340px] flex flex-col items-center justify-center">
-            <div id="gameContainer" class="w-full flex flex-col items-center"></div>
-          </div>
+          <div id="game-container" class="w-full max-w-[520px] min-h-[320px] bg-obsidian border border-white/10 rounded-xl p-4 flex flex-col items-center justify-center"></div>
 
-          <!-- AD SLOT 2: RIGHT SIDE MEDIUM RECTANGLE (300x250) -->
-          <div class="ad-slot w-[300px] h-[250px] shrink-0 p-4">
-            <span class="font-mono text-xs font-semibold text-mintAccent">AD SLOT — 300 × 250 px</span>
-            <span class="text-xs text-neutral-400 mt-1">Medium Rectangle</span>
-            <span class="text-[11px] text-neutral-500 mt-2">Desktop: Right Sidebar<br />Mobile: Stacks below game</span>
+          <!-- Right Side Medium Rectangle Ad Slot (300x250) -->
+          <div class="ad-slot w-[300px] h-[250px] shrink-0">
+            <span class="font-semibold text-emerald-300">SIDE AD SLOT</span>
+            <span class="text-[11px] opacity-80 mt-1">Medium Rectangle<br/>300 × 250 px</span>
           </div>
         </div>
 
-        <!-- AD SLOT 3: BOTTOM BANNER (728x90 Desktop / 320x50 Mobile) -->
-        <div class="flex justify-center pt-1">
-          <!-- Desktop Bottom Leaderboard 728x90 -->
-          <div class="ad-slot hidden sm:flex w-[728px] max-w-full h-[90px] px-3">
-            <span class="font-mono text-xs font-semibold text-mintAccent">AD SLOT — 728 × 90 px</span>
-            <span class="text-[11px] text-neutral-400">Bottom Leaderboard Banner (Desktop) • Paste AdSense snippet here</span>
-          </div>
-          <!-- Mobile Bottom Banner 320x50 -->
-          <div class="ad-slot flex sm:hidden w-[320px] max-w-full h-[50px] px-2">
-            <span class="font-mono text-[11px] font-semibold text-mintAccent">AD SLOT — 320 × 50 px</span>
-            <span class="text-[10px] text-neutral-400">Mobile Bottom Banner</span>
-          </div>
+        <!-- Bottom Ad Slot (728x90 Desktop / 320x50 Mobile) -->
+        <div class="ad-slot mx-auto w-[320px] h-[50px] md:w-[728px] md:h-[90px] max-w-full">
+          <span class="font-semibold text-emerald-300">BOTTOM AD SLOT</span>
+          <span class="text-[10px] opacity-80">Desktop: 728 × 90 px • Mobile: 320 × 50 px</span>
         </div>
       </div>
     </div>
   </div>
 
   <script>
-    /* ==========================================
-       1. BACKGROUND PARTICLE / GRID CANVAS
-       ========================================== */
-    const bgCanvas = document.getElementById('bgCanvas');
-    const bgCtx = bgCanvas.getContext('2d');
+    // Year in drawer
+    document.getElementById('drawer-year').textContent = new Date().getFullYear();
+
+    // Hamburger Menu Logic
+    const hamburgerBtn = document.getElementById('hamburger-btn');
+    const navDrawer = document.getElementById('nav-drawer');
+    const drawerBackdrop = document.getElementById('drawer-backdrop');
+
+    function setMenuOpen(open) {
+      hamburgerBtn.classList.toggle('open', open);
+      navDrawer.classList.toggle('open', open);
+      drawerBackdrop.classList.toggle('open', open);
+      hamburgerBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+
+    hamburgerBtn.addEventListener('click', () => {
+      setMenuOpen(!navDrawer.classList.contains('open'));
+    });
+    drawerBackdrop.addEventListener('click', () => setMenuOpen(false));
+
+    // Smooth Multi-Page Navigation
+    function navigateTo(pageId) {
+      setMenuOpen(false); // Auto-close menu
+      document.querySelectorAll('.page-view').forEach(view => {
+        view.classList.remove('active');
+      });
+      const target = document.getElementById('page-' + pageId);
+      if (target) {
+        // Small tick so transition replays smoothly
+        setTimeout(() => target.classList.add('active'), 20);
+      }
+      document.querySelectorAll('.nav-link').forEach(btn => {
+        const active = btn.dataset.nav === pageId;
+        btn.classList.toggle('bg-emerald-500/15', active);
+        btn.classList.toggle('text-emerald-300', active);
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    document.querySelectorAll('.nav-link').forEach(btn => {
+      btn.addEventListener('click', () => navigateTo(btn.dataset.nav));
+    });
+    // Set initial active nav highlight
+    navigateTo('home');
+
+    // Project Search Filter
+    const searchInput = document.getElementById('project-search');
+    if (searchInput) {
+      searchInput.addEventListener('input', (e) => {
+        const q = e.target.value.toLowerCase().trim();
+        document.querySelectorAll('.project-card').forEach(card => {
+          const text = (card.dataset.title + ' ' + card.textContent).toLowerCase();
+          card.style.display = text.includes(q) ? 'block' : 'none';
+        });
+      });
+    }
+
+    // Subtle Floating Particle Background
+    const canvas = document.getElementById('bg-canvas');
+    const ctx = canvas.getContext('2d');
     let particles = [];
 
-    function resizeBgCanvas() {
-      bgCanvas.width = window.innerWidth;
-      bgCanvas.height = window.innerHeight;
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    for (let i = 0; i < 40; i++) {
+      particles.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 1.8 + 0.6,
+        vx: (Math.random() - 0.5) * 0.25,
+        vy: (Math.random() - 0.5) * 0.25,
+        a: Math.random() * 0.35 + 0.08
+      });
     }
 
-    function initParticles() {
-      particles = [];
-      const count = Math.min(48, Math.floor((window.innerWidth * window.innerHeight) / 28000));
-      for (let i = 0; i < count; i++) {
-        particles.push({
-          x: Math.random() * bgCanvas.width,
-          y: Math.random() * bgCanvas.height,
-          vx: (Math.random() - 0.5) * 0.35,
-          vy: (Math.random() - 0.5) * 0.35,
-          r: Math.random() * 1.8 + 0.8,
-          alpha: Math.random() * 0.45 + 0.15
-        });
-      }
-    }
-
-    function drawBg() {
-      bgCtx.clearRect(0, 0, bgCanvas.width, bgCanvas.height);
-      // Subtle grid lines
-      bgCtx.strokeStyle = 'rgba(38, 50, 45, 0.22)';
-      bgCtx.lineWidth = 1;
-      const step = 64;
-      for (let x = 0; x < bgCanvas.width; x += step) {
-        bgCtx.beginPath();
-        bgCtx.moveTo(x, 0);
-        bgCtx.lineTo(x, bgCanvas.height);
-        bgCtx.stroke();
-      }
-      for (let y = 0; y < bgCanvas.height; y += step) {
-        bgCtx.beginPath();
-        bgCtx.moveTo(0, y);
-        bgCtx.lineTo(bgCanvas.width, y);
-        bgCtx.stroke();
-      }
-
-      // Floating emerald particles
-      for (let i = 0; i < particles.length; i++) {
-        const p = particles[i];
+    function animateBg() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (const p of particles) {
         p.x += p.vx;
         p.y += p.vy;
-        if (p.x < 0) p.x = bgCanvas.width;
-        if (p.x > bgCanvas.width) p.x = 0;
-        if (p.y < 0) p.y = bgCanvas.height;
-        if (p.y > bgCanvas.height) p.y = 0;
-
-        bgCtx.beginPath();
-        bgCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        bgCtx.fillStyle = `rgba(52, 211, 153, ${p.alpha})`;
-        bgCtx.fill();
+        if (p.x < 0) p.x = canvas.width;
+        if (p.x > canvas.width) p.x = 0;
+        if (p.y < 0) p.y = canvas.height;
+        if (p.y > canvas.height) p.y = 0;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(52, 211, 153, ${p.a})`;
+        ctx.fill();
       }
-      requestAnimationFrame(drawBg);
+      requestAnimationFrame(animateBg);
     }
+    animateBg();
 
-    window.addEventListener('resize', () => {
-      resizeBgCanvas();
-      initParticles();
-    });
-    resizeBgCanvas();
-    initParticles();
-    drawBg();
-
-    /* ==========================================
-       2. HAMBURGER MENU & SLIDE-IN DRAWER
-       ========================================== */
-    const hamburgerBtn = document.getElementById('hamburgerBtn');
-    const drawerCloseBtn = document.getElementById('drawerCloseBtn');
-    const drawerBackdrop = document.getElementById('drawerBackdrop');
-    const drawerPanel = document.getElementById('drawerPanel');
-    const drawerLinks = drawerPanel.querySelectorAll('a');
-
-    function toggleDrawer(forceState) {
-      const isOpen = typeof forceState === 'boolean'
-        ? forceState
-        : !drawerPanel.classList.contains('is-open');
-      hamburgerBtn.classList.toggle('is-open', isOpen);
-      hamburgerBtn.setAttribute('aria-expanded', isOpen);
-      drawerBackdrop.classList.toggle('is-open', isOpen);
-      drawerPanel.classList.toggle('is-open', isOpen);
-      document.body.style.overflow = isOpen ? 'hidden' : '';
-    }
-
-    hamburgerBtn.addEventListener('click', () => toggleDrawer());
-    drawerCloseBtn.addEventListener('click', () => toggleDrawer(false));
-    drawerBackdrop.addEventListener('click', () => toggleDrawer(false));
-    drawerLinks.forEach(link => link.addEventListener('click', () => toggleDrawer(false)));
-
-    /* ==========================================
-       3. SECTION REVEAL ON SCROLL
-       ========================================== */
-    const revealEls = document.querySelectorAll('.reveal-section');
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('visible');
-        }
-      });
-    }, { threshold: 0.12 });
-    revealEls.forEach(el => observer.observe(el));
-
-    /* ==========================================
-       4. PROJECTS SHOWCASE & LIVE SEARCH
-       ========================================== */
-    const projectsData = [
-      {
-        title: 'Calculator',
-        tag: 'UTILITY',
-        type: 'Web App',
-        desc: 'Clean browser calculator with keyboard support and responsive dark UI for everyday math.'
-      },
-      {
-        title: 'Interactive Quiz',
-        tag: 'TRIVIA',
-        type: 'JavaScript',
-        desc: 'Fast-paced true-or-false and multiple-choice quiz app with instant feedback and score tracking.'
-      },
-      {
-        title: 'Mini Animations',
-        tag: 'CREATIVE',
-        type: 'Canvas & CSS',
-        desc: 'Smooth visual experiments exploring particle systems, motion curves, and interactive gradients.'
-      },
-      {
-        title: 'Study Tools',
-        tag: 'PRODUCTIVITY',
-        type: 'Web App',
-        desc: 'Simple flashcards, Pomodoro focus timer, and quick note widgets built for students.'
-      },
-      {
-        title: 'Color Palette Lab',
-        tag: 'DESIGN',
-        type: 'UI Tool',
-        desc: 'Generate and preview dark-mode color schemes with copy-ready hex codes and contrast checks.'
-      },
-      {
-        title: 'Code Sandbox',
-        tag: 'EXPERIMENTS',
-        type: 'Playground',
-        desc: 'A lightweight collection of small UI components, buttons, and layout prototypes.'
-      }
-    ];
-
-    const projectsGrid = document.getElementById('projectsGrid');
-    const projectSearch = document.getElementById('projectSearch');
-    const noProjectsMsg = document.getElementById('noProjectsMsg');
-
-    function renderProjects(filter = '') {
-      const q = filter.trim().toLowerCase();
-      const filtered = projectsData.filter(p =>
-        p.title.toLowerCase().includes(q) ||
-        p.tag.toLowerCase().includes(q) ||
-        p.type.toLowerCase().includes(q) ||
-        p.desc.toLowerCase().includes(q)
-      );
-
-      projectsGrid.innerHTML = '';
-      if (filtered.length === 0) {
-        noProjectsMsg.classList.remove('hidden');
-        return;
-      }
-      noProjectsMsg.classList.add('hidden');
-
-      filtered.forEach(p => {
-        const card = document.createElement('div');
-        card.className = 'glass-card rounded-2xl p-5 flex flex-col justify-between';
-        card.innerHTML = `
-          <div>
-            <div class="flex items-center justify-between gap-2 mb-3">
-              <span class="font-mono text-[10px] px-2.5 py-1 rounded-full bg-forest border border-emeraldAccent/30 text-mintAccent">${p.tag}</span>
-              <span class="font-mono text-[11px] text-neutral-500 truncate">${p.type}</span>
-            </div>
-            <h3 class="font-display font-semibold text-lg text-white">${p.title}</h3>
-            <p class="text-sm text-neutral-400 mt-1.5 leading-relaxed">${p.desc}</p>
-          </div>
-          <div class="mt-4 pt-3 border-t border-slateBorder/60 flex items-center justify-between text-xs font-mono text-neutral-500">
-            <span>Personal Project</span>
-            <span class="text-emeraldAccent">View</span>
-          </div>
-        `;
-        projectsGrid.appendChild(card);
-      });
-    }
-
-    projectSearch.addEventListener('input', (e) => renderProjects(e.target.value));
-    renderProjects();
-
-    /* ==========================================
-       5. HIGH SCORES HYDRATION
-       ========================================== */
-    function updateCardScores() {
-      const snakeBest = localStorage.getItem('hl_snake_best') || 0;
-      const reactionBest = localStorage.getItem('hl_reaction_best');
-      const whackBest = localStorage.getItem('hl_whack_best') || 0;
-      document.getElementById('cardSnakeBest').textContent = snakeBest;
-      document.getElementById('cardReactionBest').textContent = reactionBest ? `${reactionBest} ms` : '--';
-      document.getElementById('cardWhackBest').textContent = whackBest;
-    }
-    updateCardScores();
-
-    /* ==========================================
-       6. GAME MODAL & CLEANUP MANAGER
-       ========================================== */
-    const gameModal = document.getElementById('gameModal');
-    const closeModalBtn = document.getElementById('closeModalBtn');
-    const gameContainer = document.getElementById('gameContainer');
-    const modalGameTitle = document.getElementById('modalGameTitle');
-    const modalGameSubtitle = document.getElementById('modalGameSubtitle');
-    const modalGameIcon = document.getElementById('modalGameIcon');
-
+    // ================= MINI GAMES =================
     let activeCleanup = null;
 
-    function openGameModal(gameKey) {
-      if (activeCleanup) {
-        activeCleanup();
-        activeCleanup = null;
-      }
+    function openGame(type) {
+      const modal = document.getElementById('game-modal');
+      const title = document.getElementById('game-modal-title');
+      const container = document.getElementById('game-container');
+      if (activeCleanup) { activeCleanup(); activeCleanup = null; }
+      container.innerHTML = '';
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
 
-      gameModal.classList.add('is-open');
-      document.body.style.overflow = 'hidden';
+      const titles = {
+        snake: 'Snake',
+        ttt: 'Tic-Tac-Toe',
+        memory: 'Memory Match',
+        reaction: 'Reaction Test',
+        guess: 'Number Guesser',
+        whack: 'Whack-a-Node'
+      };
+      title.textContent = titles[type] || 'Mini Game';
 
-      switch (gameKey) {
-        case 'snake':
-          modalGameIcon.textContent = '🐍';
-          modalGameTitle.textContent = 'Snake';
-          modalGameSubtitle.textContent = 'Use arrow keys, WASD, or touch buttons';
-          activeCleanup = mountSnakeGame(gameContainer);
-          break;
-        case 'tictactoe':
-          modalGameIcon.textContent = '❌';
-          modalGameTitle.textContent = 'Tic-Tac-Toe';
-          modalGameSubtitle.textContent = 'Smart AI or 2-Player Local Mode';
-          activeCleanup = mountTicTacToe(gameContainer);
-          break;
-        case 'memory':
-          modalGameIcon.textContent = '🧠';
-          modalGameTitle.textContent = 'Memory Match';
-          modalGameSubtitle.textContent = 'Find all 8 matching pairs';
-          activeCleanup = mountMemoryGame(gameContainer);
-          break;
-        case 'reaction':
-          modalGameIcon.textContent = '⚡';
-          modalGameTitle.textContent = 'Reaction Time Test';
-          modalGameSubtitle.textContent = 'Click as soon as the panel turns emerald green';
-          activeCleanup = mountReactionGame(gameContainer);
-          break;
-        case 'guesser':
-          modalGameIcon.textContent = '🔢';
-          modalGameTitle.textContent = 'Number Guesser';
-          modalGameSubtitle.textContent = 'Guess the secret number between 1 and 100';
-          activeCleanup = mountGuesserGame(gameContainer);
-          break;
-        case 'whack':
-          modalGameIcon.textContent = '🟢';
-          modalGameTitle.textContent = 'Whack-a-Node';
-          modalGameSubtitle.textContent = 'Click lit emerald nodes before time runs out';
-          activeCleanup = mountWhackGame(gameContainer);
-          break;
-      }
+      if (type === 'snake') activeCleanup = initSnake(container);
+      if (type === 'ttt') activeCleanup = initTTT(container);
+      if (type === 'memory') activeCleanup = initMemory(container);
+      if (type === 'reaction') activeCleanup = initReaction(container);
+      if (type === 'guess') activeCleanup = initGuess(container);
+      if (type === 'whack') activeCleanup = initWhack(container);
     }
 
-    function closeGameModal() {
-      if (activeCleanup) {
-        activeCleanup();
-        activeCleanup = null;
-      }
-      gameModal.classList.remove('is-open');
-      document.body.style.overflow = '';
-      updateCardScores();
+    function closeGame() {
+      const modal = document.getElementById('game-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      if (activeCleanup) { activeCleanup(); activeCleanup = null; }
     }
 
-    document.querySelectorAll('.game-launch-card').forEach(btn => {
-      btn.addEventListener('click', () => openGameModal(btn.dataset.game));
-    });
-    closeModalBtn.addEventListener('click', closeGameModal);
-    gameModal.addEventListener('click', (e) => {
-      if (e.target === gameModal) closeGameModal();
-    });
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && gameModal.classList.contains('is-open')) {
-        closeGameModal();
-      }
-    });
-
-    /* ==========================================
-       GAME 1: SNAKE
-       ========================================== */
-    function mountSnakeGame(container) {
+    // 1. SNAKE
+    function initSnake(container) {
       container.innerHTML = `
-        <div class="w-full max-w-sm flex items-center justify-between mb-3 font-mono text-xs">
-          <span class="text-neutral-300">Score: <strong id="snakeScore" class="text-mintAccent">0</strong></span>
-          <span class="text-neutral-400">Best: <strong id="snakeBest" class="text-white">${localStorage.getItem('hl_snake_best') || 0}</strong></span>
-          <button id="snakeRestart" class="px-3 py-1 rounded-lg bg-forest hover:bg-emeraldAccent hover:text-obsidian border border-emeraldAccent/40 text-mintAccent transition-colors">Restart</button>
+        <div class="flex items-center justify-between w-full max-w-[300px] mb-2 text-sm">
+          <span class="text-gray-300">Score: <strong id="snake-score" class="text-emerald-400">0</strong></span>
+          <button id="snake-restart" class="px-3 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 hover:bg-emerald-500/30">Restart</button>
         </div>
-        <canvas id="snakeCanvas" width="320" height="320"></canvas>
-        <p id="snakeStatus" class="font-mono text-xs text-neutral-400 mt-2.5 h-4">Press any arrow key or button to move</p>
+        <canvas id="snake-canvas" width="300" height="300" class="rounded-lg border border-emerald-500/30 bg-[#050807]"></canvas>
         <div class="grid grid-cols-3 gap-2 mt-3 sm:hidden">
-          <div></div>
-          <button data-dir="UP" class="snake-dir p-3 rounded-xl bg-surface border border-slateBorder text-mintAccent font-bold">↑</button>
-          <div></div>
-          <button data-dir="LEFT" class="snake-dir p-3 rounded-xl bg-surface border border-slateBorder text-mintAccent font-bold">←</button>
-          <button data-dir="DOWN" class="snake-dir p-3 rounded-xl bg-surface border border-slateBorder text-mintAccent font-bold">↓</button>
-          <button data-dir="RIGHT" class="snake-dir p-3 rounded-xl bg-surface border border-slateBorder text-mintAccent font-bold">→</button>
+          <div></div><button data-dir="up" class="snake-dir px-4 py-2 rounded-lg bg-surfaceLight text-white">▲</button><div></div>
+          <button data-dir="left" class="snake-dir px-4 py-2 rounded-lg bg-surfaceLight text-white">◀</button>
+          <button data-dir="down" class="snake-dir px-4 py-2 rounded-lg bg-surfaceLight text-white">▼</button>
+          <button data-dir="right" class="snake-dir px-4 py-2 rounded-lg bg-surfaceLight text-white">▶</button>
         </div>
       `;
-
-      const canvas = container.querySelector('#snakeCanvas');
-      const ctx = canvas.getContext('2d');
-      const scoreEl = container.querySelector('#snakeScore');
-      const bestEl = container.querySelector('#snakeBest');
-      const statusEl = container.querySelector('#snakeStatus');
-      const gridSize = 16;
-      const tileCount = canvas.width / gridSize;
-
-      let snake, food, dx, dy, score, gameOver, loopId;
+      const cvs = document.getElementById('snake-canvas');
+      const sctx = cvs.getContext('2d');
+      const scoreEl = document.getElementById('snake-score');
+      const grid = 15, tile = 20;
+      let snake, dir, nextDir, food, score, loop;
 
       function reset() {
-        snake = [{ x: 10, y: 10 }, { x: 9, y: 10 }, { x: 8, y: 10 }];
-        dx = 1; dy = 0;
+        snake = [{ x: 7, y: 7 }];
+        dir = { x: 1, y: 0 };
+        nextDir = { x: 1, y: 0 };
         score = 0;
-        gameOver = false;
         scoreEl.textContent = score;
-        statusEl.textContent = 'Running...';
-        placeFood();
-        if (loopId) clearInterval(loopId);
-        loopId = setInterval(tick, 120);
+        spawnFood();
+        clearInterval(loop);
+        loop = setInterval(tick, 120);
       }
-
-      function placeFood() {
-        food = {
-          x: Math.floor(Math.random() * tileCount),
-          y: Math.floor(Math.random() * tileCount)
-        };
-        if (snake.some(s => s.x === food.x && s.y === food.y)) placeFood();
+      function spawnFood() {
+        food = { x: Math.floor(Math.random() * tile), y: Math.floor(Math.random() * tile) };
       }
-
       function tick() {
-        if (gameOver) return;
-        const head = { x: snake[0].x + dx, y: snake[0].y + dy };
-        if (head.x < 0 || head.x >= tileCount || head.y < 0 || head.y >= tileCount ||
-            snake.some(s => s.x === head.x && s.y === head.y)) {
-          gameOver = true;
-          statusEl.textContent = 'Game Over! Press Restart to play again.';
-          const best = Math.max(score, Number(localStorage.getItem('hl_snake_best') || 0));
-          localStorage.setItem('hl_snake_best', best);
-          bestEl.textContent = best;
+        dir = nextDir;
+        const head = { x: snake[0].x + dir.x, y: snake[0].y + dir.y };
+        if (head.x < 0 || head.y < 0 || head.x >= tile || head.y >= tile || snake.some(s => s.x === head.x && s.y === head.y)) {
+          clearInterval(loop);
+          sctx.fillStyle = 'rgba(0,0,0,0.65)';
+          sctx.fillRect(0, 0, cvs.width, cvs.height);
+          sctx.fillStyle = '#34d399';
+          sctx.font = 'bold 20px Space Grotesk, sans-serif';
+          sctx.textAlign = 'center';
+          sctx.fillText('Game Over!', 150, 150);
           return;
         }
         snake.unshift(head);
         if (head.x === food.x && head.y === food.y) {
-          score += 10;
+          score++;
           scoreEl.textContent = score;
-          placeFood();
+          spawnFood();
         } else {
           snake.pop();
         }
         draw();
       }
-
       function draw() {
-        ctx.fillStyle = '#090e0c';
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-        // Food
-        ctx.fillStyle = '#34d399';
-        ctx.beginPath();
-        ctx.roundRect(food.x * gridSize + 2, food.y * gridSize + 2, gridSize - 4, gridSize - 4, 4);
-        ctx.fill();
-
-        // Snake
-        snake.forEach((seg, idx) => {
-          ctx.fillStyle = idx === 0 ? '#10b981' : '#133a22';
-          ctx.strokeStyle = idx === 0 ? '#34d399' : '#10b981';
-          ctx.lineWidth = 1;
-          ctx.beginPath();
-          ctx.roundRect(seg.x * gridSize + 1, seg.y * gridSize + 1, gridSize - 2, gridSize - 2, 4);
-          ctx.fill();
-          ctx.stroke();
+        sctx.fillStyle = '#050807';
+        sctx.fillRect(0, 0, cvs.width, cvs.height);
+        sctx.fillStyle = '#ef4444';
+        sctx.fillRect(food.x * grid + 2, food.y * grid + 2, grid - 4, grid - 4);
+        snake.forEach((s, i) => {
+          sctx.fillStyle = i === 0 ? '#34d399' : '#10b981';
+          sctx.fillRect(s.x * grid + 1, s.y * grid + 1, grid - 2, grid - 2);
         });
       }
-
-      function setDir(dir) {
-        if (dir === 'UP' && dy === 0) { dx = 0; dy = -1; }
-        if (dir === 'DOWN' && dy === 0) { dx = 0; dy = 1; }
-        if (dir === 'LEFT' && dx === 0) { dx = -1; dy = 0; }
-        if (dir === 'RIGHT' && dx === 0) { dx = 1; dy = 0; }
-      }
-
-      function onKey(e) {
+      function handleKey(e) {
         if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) e.preventDefault();
-        if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') setDir('UP');
-        if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') setDir('DOWN');
-        if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') setDir('LEFT');
-        if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') setDir('RIGHT');
+        if (e.key === 'ArrowUp' && dir.y === 0) nextDir = { x: 0, y: -1 };
+        if (e.key === 'ArrowDown' && dir.y === 0) nextDir = { x: 0, y: 1 };
+        if (e.key === 'ArrowLeft' && dir.x === 0) nextDir = { x: -1, y: 0 };
+        if (e.key === 'ArrowRight' && dir.x === 0) nextDir = { x: 1, y: 0 };
       }
-
-      document.addEventListener('keydown', onKey);
-      container.querySelector('#snakeRestart').addEventListener('click', reset);
+      window.addEventListener('keydown', handleKey);
+      document.getElementById('snake-restart').onclick = reset;
       container.querySelectorAll('.snake-dir').forEach(btn => {
-        btn.addEventListener('click', () => setDir(btn.dataset.dir));
+        btn.onclick = () => {
+          const d = btn.dataset.dir;
+          if (d === 'up' && dir.y === 0) nextDir = { x: 0, y: -1 };
+          if (d === 'down' && dir.y === 0) nextDir = { x: 0, y: 1 };
+          if (d === 'left' && dir.x === 0) nextDir = { x: -1, y: 0 };
+          if (d === 'right' && dir.x === 0) nextDir = { x: 1, y: 0 };
+        };
       });
-
       reset();
-      draw();
-
-      return () => {
-        clearInterval(loopId);
-        document.removeEventListener('keydown', onKey);
-      };
+      return () => { clearInterval(loop); window.removeEventListener('keydown', handleKey); };
     }
 
-    /* ==========================================
-       GAME 2: TIC-TAC-TOE
-       ========================================== */
-    function mountTicTacToe(container) {
+    // 2. TIC-TAC-TOE
+    function initTTT(container) {
+      let board = Array(9).fill(''), turn = 'X', active = true;
+      const wins = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
       container.innerHTML = `
-        <div class="w-full max-w-xs flex items-center justify-between mb-4">
-          <button id="tttMode" class="px-3 py-1.5 rounded-lg bg-surface border border-slateBorder text-xs font-mono text-mintAccent hover:border-emeraldAccent transition-colors">Mode: vs AI</button>
-          <button id="tttReset" class="px-3 py-1.5 rounded-lg bg-forest border border-emeraldAccent/40 text-xs font-mono text-mintAccent hover:bg-emeraldAccent hover:text-obsidian transition-colors">Reset</button>
-        </div>
-        <p id="tttStatus" class="font-mono text-xs text-neutral-300 mb-3">Your turn (X)</p>
-        <div id="tttBoard" class="grid grid-cols-3 gap-2.5 w-full max-w-[260px]"></div>
+        <div id="ttt-status" class="text-sm text-emerald-300 font-semibold mb-3">Turn: X</div>
+        <div id="ttt-grid" class="grid grid-cols-3 gap-2 w-60 h-60 mb-3"></div>
+        <button id="ttt-reset" class="px-4 py-1.5 rounded-lg bg-emerald-500/20 text-emerald-300 hover:bg-emerald-500/30 text-sm">Reset</button>
       `;
-
-      const boardEl = container.querySelector('#tttBoard');
-      const statusEl = container.querySelector('#tttStatus');
-      const modeBtn = container.querySelector('#tttMode');
-      const resetBtn = container.querySelector('#tttReset');
-
-      let board = Array(9).fill('');
-      let turn = 'X';
-      let vsAI = true;
-      let over = false;
-      const wins = [
-        [0,1,2],[3,4,5],[6,7,8],
-        [0,3,6],[1,4,7],[2,5,8],
-        [0,4,8],[2,4,6]
-      ];
-
-      function checkWin(b) {
-        for (const [a, c, d] of wins) {
-          if (b[a] && b[a] === b[c] && b[a] === b[d]) return [a, c, d];
-        }
-        return null;
-      }
-
-      function render(winLine = null) {
-        boardEl.innerHTML = '';
-        board.forEach((val, idx) => {
-          const cell = document.createElement('button');
-          const isWin = winLine && winLine.includes(idx);
-          cell.className = `h-20 rounded-xl font-display font-bold text-3xl flex items-center justify-center border transition-all ${
-            isWin
-              ? 'bg-emeraldAccent/25 border-mintAccent text-mintAccent shadow-[0_0_15px_rgba(16,185,129,0.3)]'
-              : 'bg-charcoal border-slateBorder hover:border-emeraldAccent/50 text-white'
-          }`;
-          cell.textContent = val;
-          if (val === 'O' && !isWin) cell.classList.add('text-emeraldAccent');
-          cell.addEventListener('click', () => handleMove(idx));
-          boardEl.appendChild(cell);
+      const grid = document.getElementById('ttt-grid');
+      const status = document.getElementById('ttt-status');
+      function render() {
+        grid.innerHTML = '';
+        board.forEach((v, i) => {
+          const b = document.createElement('button');
+          b.className = 'rounded-xl bg-surfaceLight hover:bg-emerald-500/15 text-3xl font-display font-bold flex items-center justify-center transition ' + (v === 'X' ? 'text-emerald-400' : 'text-white');
+          b.textContent = v;
+          b.onclick = () => move(i);
+          grid.appendChild(b);
         });
       }
-
-      function handleMove(idx) {
-        if (over || board[idx]) return;
-        board[idx] = turn;
-        const winLine = checkWin(board);
-        if (winLine) {
-          over = true;
-          statusEl.textContent = `${turn} wins!`;
-          render(winLine);
-          return;
+      function checkWin() {
+        for (const [a,b,c] of wins) {
+          if (board[a] && board[a] === board[b] && board[a] === board[c]) return board[a];
         }
-        if (board.every(Boolean)) {
-          over = true;
-          statusEl.textContent = "It's a draw!";
-          render();
-          return;
-        }
-        turn = turn === 'X' ? 'O' : 'X';
-        statusEl.textContent = vsAI && turn === 'O' ? 'AI thinking...' : `Turn: ${turn}`;
-        render();
-
-        if (vsAI && turn === 'O' && !over) {
-          setTimeout(aiMove, 260);
-        }
+        return board.includes('') ? null : 'Draw';
       }
-
-      function aiMove() {
-        const empty = board.map((v, i) => v === '' ? i : null).filter(i => i !== null);
-        // 1. Try to win
-        for (const i of empty) {
-          board[i] = 'O';
-          if (checkWin(board)) { finishAi(i); return; }
-          board[i] = '';
+      function move(i) {
+        if (!active || board[i]) return;
+        board[i] = turn;
+        const res = checkWin();
+        if (res) {
+          status.textContent = res === 'Draw' ? "It's a draw!" : `${res} wins!`;
+          active = false;
+        } else {
+          turn = turn === 'X' ? 'O' : 'X';
+          status.textContent = `Turn: ${turn}`;
         }
-        // 2. Block player
-        for (const i of empty) {
-          board[i] = 'X';
-          if (checkWin(board)) { board[i] = ''; finishAi(i); return; }
-          board[i] = '';
-        }
-        // 3. Center or random
-        const pick = empty.includes(4) ? 4 : empty[Math.floor(Math.random() * empty.length)];
-        finishAi(pick);
-      }
-
-      function finishAi(idx) {
-        board[idx] = 'O';
-        const winLine = checkWin(board);
-        if (winLine) {
-          over = true;
-          statusEl.textContent = 'AI (O) wins!';
-          render(winLine);
-          return;
-        }
-        if (board.every(Boolean)) {
-          over = true;
-          statusEl.textContent = "It's a draw!";
-          render();
-          return;
-        }
-        turn = 'X';
-        statusEl.textContent = 'Your turn (X)';
         render();
       }
-
-      function reset() {
-        board = Array(9).fill('');
-        turn = 'X';
-        over = false;
-        statusEl.textContent = vsAI ? 'Your turn (X)' : 'Turn: X';
-        render();
-      }
-
-      modeBtn.addEventListener('click', () => {
-        vsAI = !vsAI;
-        modeBtn.textContent = vsAI ? 'Mode: vs AI' : 'Mode: 2 Players';
-        reset();
-      });
-      resetBtn.addEventListener('click', reset);
+      document.getElementById('ttt-reset').onclick = () => {
+        board = Array(9).fill(''); turn = 'X'; active = true; status.textContent = 'Turn: X'; render();
+      };
       render();
       return () => {};
     }
 
-    /* ==========================================
-       GAME 3: MEMORY MATCH
-       ========================================== */
-    function mountMemoryGame(container) {
-      const icons = ['💻','⚡','🚀','🎮','🧠','🔥','🌙','💎'];
-      let deck = [];
-      let flipped = [];
-      let matchedCount = 0;
-      let moves = 0;
-      let lock = false;
-      let timerId = null;
-      let seconds = 0;
-
+    // 3. MEMORY MATCH
+    function initMemory(container) {
+      const icons = ['⚡','🚀','🔥','💎','🎮','🌙'];
+      let deck = [...icons, ...icons].sort(() => Math.random() - 0.5);
+      let flipped = [], matched = 0, moves = 0, lock = false;
       container.innerHTML = `
-        <div class="w-full max-w-xs flex items-center justify-between mb-4 font-mono text-xs">
-          <span class="text-neutral-300">Moves: <strong id="memMoves" class="text-mintAccent">0</strong></span>
-          <span class="text-neutral-400">Time: <strong id="memTime" class="text-white">0s</strong></span>
-          <button id="memReset" class="px-3 py-1 rounded-lg bg-forest border border-emeraldAccent/40 text-mintAccent hover:bg-emeraldAccent hover:text-obsidian transition-colors">Restart</button>
+        <div class="flex items-center justify-between w-full max-w-xs mb-3 text-sm">
+          <span class="text-gray-300">Moves: <strong id="mem-moves" class="text-emerald-400">0</strong></span>
+          <button id="mem-reset" class="px-3 py-1 rounded-lg bg-emerald-500/20 text-emerald-300">Restart</button>
         </div>
-        <div id="memGrid" class="grid grid-cols-4 gap-2.5 w-full max-w-[300px]"></div>
-        <p id="memStatus" class="font-mono text-xs text-emeraldAccent mt-3 h-4"></p>
+        <div id="mem-grid" class="grid grid-cols-4 gap-2 w-72"></div>
       `;
-
-      const grid = container.querySelector('#memGrid');
-      const movesEl = container.querySelector('#memMoves');
-      const timeEl = container.querySelector('#memTime');
-      const statusEl = container.querySelector('#memStatus');
-
-      function init() {
-        deck = [...icons, ...icons].sort(() => Math.random() - 0.5);
-        flipped = [];
-        matchedCount = 0;
-        moves = 0;
-        seconds = 0;
-        lock = false;
-        movesEl.textContent = '0';
-        timeEl.textContent = '0s';
-        statusEl.textContent = '';
-        if (timerId) clearInterval(timerId);
-        timerId = setInterval(() => {
-          seconds++;
-          timeEl.textContent = `${seconds}s`;
-        }, 1000);
-
+      const grid = document.getElementById('mem-grid');
+      const movesEl = document.getElementById('mem-moves');
+      function render() {
         grid.innerHTML = '';
-        deck.forEach((icon, idx) => {
-          const card = document.createElement('button');
-          card.className = 'memory-card h-16 w-full';
-          card.innerHTML = `
-            <div class="memory-inner">
-              <div class="memory-face bg-charcoal border border-slateBorder hover:border-emeraldAccent/50 text-emeraldAccent/60 font-mono text-[10px]">hza</div>
-              <div class="memory-face memory-back bg-forest border border-emeraldAccent/60 text-2xl">${icon}</div>
-            </div>
-          `;
-          card.addEventListener('click', () => flip(card, icon));
-          grid.appendChild(card);
+        deck.forEach((icon, i) => {
+          const btn = document.createElement('button');
+          btn.className = 'h-16 rounded-xl bg-surfaceLight border border-white/10 text-2xl flex items-center justify-center transition hover:border-emerald-400/50';
+          btn.dataset.idx = i;
+          btn.dataset.val = icon;
+          btn.textContent = 'hza';
+          btn.classList.add('text-xs', 'text-emerald-400/70', 'font-display', 'font-bold');
+          btn.onclick = () => flip(btn);
+          grid.appendChild(btn);
         });
       }
-
-      function flip(card, icon) {
-        if (lock || card.classList.contains('flipped') || card.classList.contains('matched')) return;
-        card.classList.add('flipped');
-        flipped.push({ card, icon });
-
+      function flip(btn) {
+        if (lock || flipped.includes(btn) || btn.dataset.matched) return;
+        btn.textContent = btn.dataset.val;
+        btn.classList.remove('text-xs', 'text-emerald-400/70');
+        btn.classList.add('text-2xl', 'bg-emerald-500/20');
+        flipped.push(btn);
         if (flipped.length === 2) {
-          moves++;
-          movesEl.textContent = moves;
-          lock = true;
+          moves++; movesEl.textContent = moves; lock = true;
           const [a, b] = flipped;
-          if (a.icon === b.icon) {
-            a.card.classList.add('matched');
-            b.card.classList.add('matched');
-            matchedCount++;
-            flipped = [];
-            lock = false;
-            if (matchedCount === icons.length) {
-              clearInterval(timerId);
-              statusEl.textContent = `Cleared in ${moves} moves & ${seconds}s!`;
-            }
+          if (a.dataset.val === b.dataset.val) {
+            a.dataset.matched = b.dataset.matched = '1';
+            matched += 2; flipped = []; lock = false;
           } else {
             setTimeout(() => {
-              a.card.classList.remove('flipped');
-              b.card.classList.remove('flipped');
-              flipped = [];
-              lock = false;
+              [a, b].forEach(el => {
+                el.textContent = 'hza';
+                el.classList.remove('text-2xl', 'bg-emerald-500/20');
+                el.classList.add('text-xs', 'text-emerald-400/70');
+              });
+              flipped = []; lock = false;
             }, 650);
           }
         }
       }
-
-      container.querySelector('#memReset').addEventListener('click', init);
-      init();
-      return () => clearInterval(timerId);
-    }
-
-    /* ==========================================
-       GAME 4: REACTION TIME TEST
-       ========================================== */
-    function mountReactionGame(container) {
-      let state = 'idle'; // idle | waiting | ready | done
-      let timeoutId = null;
-      let startTime = 0;
-
-      container.innerHTML = `
-        <div class="w-full max-w-md flex items-center justify-between mb-3 font-mono text-xs">
-          <span class="text-neutral-400">Best Time: <strong id="rxBest" class="text-mintAccent">${localStorage.getItem('hl_reaction_best') ? localStorage.getItem('hl_reaction_best') + ' ms' : '--'}</strong></span>
-          <span class="text-neutral-500">Click the panel</span>
-        </div>
-        <button id="rxPanel" class="w-full max-w-md h-56 rounded-2xl border border-slateBorder bg-charcoal hover:border-emeraldAccent/50 flex flex-col items-center justify-center text-center p-6 transition-colors cursor-pointer select-none">
-          <span id="rxTitle" class="font-display font-bold text-2xl text-white">Click to Start</span>
-          <span id="rxSub" class="text-sm text-neutral-400 mt-2">When the panel flashes emerald green, click immediately.</span>
-        </button>
-      `;
-
-      const panel = container.querySelector('#rxPanel');
-      const title = container.querySelector('#rxTitle');
-      const sub = container.querySelector('#rxSub');
-      const bestEl = container.querySelector('#rxBest');
-
-      function setPanel(mode, t, s) {
-        panel.className = 'w-full max-w-md h-56 rounded-2xl border flex flex-col items-center justify-center text-center p-6 transition-colors cursor-pointer select-none ';
-        if (mode === 'waiting') {
-          panel.className += 'bg-red-950/70 border-red-500/60';
-        } else if (mode === 'ready') {
-          panel.className += 'bg-emeraldAccent border-mintAccent text-obsidian';
-        } else {
-          panel.className += 'bg-charcoal border-slateBorder hover:border-emeraldAccent/50';
-        }
-        title.textContent = t;
-        title.className = mode === 'ready' ? 'font-display font-bold text-3xl text-obsidian' : 'font-display font-bold text-2xl text-white';
-        sub.textContent = s;
-        sub.className = mode === 'ready' ? 'text-sm font-medium text-obsidian/80 mt-2' : 'text-sm text-neutral-400 mt-2';
-      }
-
-      panel.addEventListener('click', () => {
-        if (state === 'idle' || state === 'done') {
-          state = 'waiting';
-          setPanel('waiting', 'Wait for green...', 'Do not click yet!');
-          const delay = 1400 + Math.random() * 2600;
-          timeoutId = setTimeout(() => {
-            state = 'ready';
-            startTime = performance.now();
-            setPanel('ready', 'CLICK NOW!', 'Go!');
-          }, delay);
-        } else if (state === 'waiting') {
-          clearTimeout(timeoutId);
-          state = 'done';
-          setPanel('idle', 'Too soon!', 'Click to try again.');
-        } else if (state === 'ready') {
-          const ms = Math.round(performance.now() - startTime);
-          state = 'done';
-          const prev = localStorage.getItem('hl_reaction_best');
-          if (!prev || ms < Number(prev)) {
-            localStorage.setItem('hl_reaction_best', ms);
-            bestEl.textContent = `${ms} ms`;
-          }
-          setPanel('idle', `${ms} ms`, 'Click anywhere on the panel to go again.');
-        }
-      });
-
-      return () => clearTimeout(timeoutId);
-    }
-
-    /* ==========================================
-       GAME 5: NUMBER GUESSER
-       ========================================== */
-    function mountGuesserGame(container) {
-      let secret = Math.floor(Math.random() * 100) + 1;
-      let attempts = 0;
-      let finished = false;
-
-      container.innerHTML = `
-        <div class="w-full max-w-sm text-center">
-          <p class="font-mono text-xs text-neutral-400 mb-3">Attempts: <strong id="gAttempts" class="text-mintAccent">0</strong></p>
-          <p id="gFeedback" class="font-display font-semibold text-lg text-white mb-4">Pick a number from 1 to 100</p>
-          <form id="gForm" class="flex gap-2 justify-center">
-            <input id="gInput" type="number" min="1" max="100" required placeholder="1–100" class="w-28 px-3 py-2.5 rounded-xl bg-charcoal border border-slateBorder text-center text-white font-mono focus:outline-none focus:border-emeraldAccent" />
-            <button type="submit" class="px-5 py-2.5 rounded-xl bg-emeraldAccent hover:bg-mintAccent text-obsidian font-display font-semibold text-sm transition-colors">Guess</button>
-          </form>
-          <div id="gHistory" class="flex flex-wrap gap-1.5 justify-center mt-4"></div>
-          <button id="gReset" class="mt-5 px-4 py-1.5 rounded-lg bg-surface border border-slateBorder hover:border-emeraldAccent/50 text-xs font-mono text-neutral-300 hover:text-mintAccent transition-colors">New Secret Number</button>
-        </div>
-      `;
-
-      const form = container.querySelector('#gForm');
-      const input = container.querySelector('#gInput');
-      const feedback = container.querySelector('#gFeedback');
-      const attemptsEl = container.querySelector('#gAttempts');
-      const historyEl = container.querySelector('#gHistory');
-
-      form.addEventListener('submit', (e) => {
-        e.preventDefault();
-        if (finished) return;
-        const val = Number(input.value);
-        if (!val || val < 1 || val > 100) return;
-        attempts++;
-        attemptsEl.textContent = attempts;
-
-        const chip = document.createElement('span');
-        chip.className = 'font-mono text-[11px] px-2 py-0.5 rounded-md bg-charcoal border border-slateBorder text-neutral-300';
-        chip.textContent = val;
-
-        if (val === secret) {
-          finished = true;
-          feedback.textContent = `Spot on! The number was ${secret}.`;
-          feedback.classList.add('text-mintAccent');
-          chip.className = 'font-mono text-[11px] px-2 py-0.5 rounded-md bg-emeraldAccent/20 border border-mintAccent text-mintAccent';
-        } else if (val < secret) {
-          feedback.textContent = 'Higher ↑';
-        } else {
-          feedback.textContent = 'Lower ↓';
-        }
-        historyEl.appendChild(chip);
-        input.value = '';
-        input.focus();
-      });
-
-      container.querySelector('#gReset').addEventListener('click', () => {
-        secret = Math.floor(Math.random() * 100) + 1;
-        attempts = 0;
-        finished = false;
-        attemptsEl.textContent = '0';
-        feedback.textContent = 'Pick a number from 1 to 100';
-        feedback.classList.remove('text-mintAccent');
-        historyEl.innerHTML = '';
-        input.value = '';
-      });
-
+      document.getElementById('mem-reset').onclick = () => {
+        deck.sort(() => Math.random() - 0.5); flipped = []; matched = 0; moves = 0; lock = false; movesEl.textContent = 0; render();
+      };
+      render();
       return () => {};
     }
 
-    /* ==========================================
-       GAME 6: WHACK-A-NODE
-       ========================================== */
-    function mountWhackGame(container) {
-      let score = 0;
-      let timeLeft = 30;
-      let activeIdx = -1;
-      let nodeTimer = null;
-      let countdownTimer = null;
-      let playing = false;
-
+    // 4. REACTION TEST
+    function initReaction(container) {
+      let timer = null, start = 0, state = 'idle';
       container.innerHTML = `
-        <div class="w-full max-w-xs flex items-center justify-between mb-4 font-mono text-xs">
-          <span class="text-neutral-300">Score: <strong id="wScore" class="text-mintAccent">0</strong></span>
-          <span class="text-neutral-400">Time: <strong id="wTime" class="text-white">30s</strong></span>
-          <button id="wStart" class="px-3 py-1 rounded-lg bg-forest border border-emeraldAccent/40 text-mintAccent hover:bg-emeraldAccent hover:text-obsidian transition-colors">Start</button>
-        </div>
-        <div id="wGrid" class="grid grid-cols-3 gap-3 w-full max-w-[270px]"></div>
-        <p id="wStatus" class="font-mono text-xs text-neutral-400 mt-3 h-4">Press Start to begin</p>
+        <button id="react-box" class="w-full max-w-sm h-52 rounded-2xl bg-surfaceLight border border-white/10 text-white font-display text-xl font-bold flex items-center justify-center text-center p-4 transition">
+          Click to Start
+        </button>
       `;
+      const box = document.getElementById('react-box');
+      box.onclick = () => {
+        if (state === 'idle' || state === 'done') {
+          state = 'waiting';
+          box.className = 'w-full max-w-sm h-52 rounded-2xl bg-red-900/60 border border-red-500/40 text-white font-display text-xl font-bold flex items-center justify-center text-center p-4';
+          box.textContent = 'Wait for green...';
+          timer = setTimeout(() => {
+            state = 'ready';
+            start = performance.now();
+            box.className = 'w-full max-w-sm h-52 rounded-2xl bg-emerald-500 text-obsidian font-display text-2xl font-bold flex items-center justify-center text-center p-4';
+            box.textContent = 'CLICK NOW!';
+          }, Math.random() * 2500 + 1200);
+        } else if (state === 'waiting') {
+          clearTimeout(timer);
+          state = 'done';
+          box.className = 'w-full max-w-sm h-52 rounded-2xl bg-surfaceLight border border-yellow-500/40 text-yellow-300 font-display text-lg font-bold flex items-center justify-center text-center p-4';
+          box.textContent = 'Too soon! Click to retry.';
+        } else if (state === 'ready') {
+          const ms = Math.round(performance.now() - start);
+          state = 'done';
+          box.className = 'w-full max-w-sm h-52 rounded-2xl bg-surfaceLight border border-emerald-400/50 text-emerald-300 font-display text-2xl font-bold flex items-center justify-center text-center p-4';
+          box.textContent = `${ms} ms — Click to retry`;
+        }
+      };
+      return () => clearTimeout(timer);
+    }
 
-      const grid = container.querySelector('#wGrid');
-      const scoreEl = container.querySelector('#wScore');
-      const timeEl = container.querySelector('#wTime');
-      const statusEl = container.querySelector('#wStatus');
-      const startBtn = container.querySelector('#wStart');
+    // 5. NUMBER GUESSER
+    function initGuess(container) {
+      let secret = Math.floor(Math.random() * 100) + 1, tries = 0;
+      container.innerHTML = `
+        <div class="w-full max-w-xs text-center space-y-3">
+          <p class="text-sm text-gray-300">I'm thinking of a number between <strong class="text-emerald-400">1</strong> and <strong class="text-emerald-400">100</strong>.</p>
+          <input id="guess-input" type="number" min="1" max="100" placeholder="Enter guess" class="w-full px-4 py-2.5 rounded-xl bg-surfaceLight border border-white/10 text-white text-center focus:outline-none focus:border-emerald-400" />
+          <div class="flex gap-2 justify-center">
+            <button id="guess-btn" class="px-5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-obsidian font-semibold">Guess</button>
+            <button id="guess-reset" class="px-4 py-2 rounded-xl bg-white/10 text-white">Reset</button>
+          </div>
+          <div id="guess-msg" class="text-sm font-medium text-emerald-300 min-h-[20px]"></div>
+        </div>
+      `;
+      const input = document.getElementById('guess-input');
+      const msg = document.getElementById('guess-msg');
+      document.getElementById('guess-btn').onclick = () => {
+        const val = parseInt(input.value, 10);
+        if (isNaN(val)) return;
+        tries++;
+        if (val === secret) msg.textContent = `Correct! You got it in ${tries} tries.`;
+        else if (val < secret) msg.textContent = 'Too low! Try higher.';
+        else msg.textContent = 'Too high! Try lower.';
+      };
+      document.getElementById('guess-reset').onclick = () => {
+        secret = Math.floor(Math.random() * 100) + 1; tries = 0; input.value = ''; msg.textContent = '';
+      };
+      return () => {};
+    }
 
+    // 6. WHACK-A-NODE
+    function initWhack(container) {
+      let score = 0, time = 20, activeIdx = -1, spawnInt, timerInt;
+      container.innerHTML = `
+        <div class="flex items-center justify-between w-64 mb-3 text-sm">
+          <span>Score: <strong id="whack-score" class="text-emerald-400">0</strong></span>
+          <span>Time: <strong id="whack-time" class="text-white">20</strong>s</span>
+        </div>
+        <div id="whack-grid" class="grid grid-cols-3 gap-2 w-64 h-64 mb-3"></div>
+        <button id="whack-start" class="px-5 py-2 rounded-xl bg-emerald-500 text-obsidian font-semibold">Start</button>
+      `;
+      const grid = document.getElementById('whack-grid');
+      const scoreEl = document.getElementById('whack-score');
+      const timeEl = document.getElementById('whack-time');
       const cells = [];
       for (let i = 0; i < 9; i++) {
-        const cell = document.createElement('button');
-        cell.className = 'h-20 rounded-2xl bg-charcoal border border-slateBorder transition-all flex items-center justify-center text-2xl';
-        cell.addEventListener('click', () => {
-          if (!playing || i !== activeIdx) return;
-          score++;
-          scoreEl.textContent = score;
-          clearActive();
-        });
-        grid.appendChild(cell);
-        cells.push(cell);
+        const c = document.createElement('button');
+        c.className = 'rounded-xl bg-surfaceLight border border-white/10 transition';
+        c.onclick = () => {
+          if (i === activeIdx) {
+            score++; scoreEl.textContent = score;
+            c.classList.remove('bg-emerald-400', 'shadow-lg');
+            activeIdx = -1;
+          }
+        };
+        grid.appendChild(c);
+        cells.push(c);
       }
-
-      function clearActive() {
-        if (activeIdx >= 0) {
-          cells[activeIdx].className = 'h-20 rounded-2xl bg-charcoal border border-slateBorder transition-all flex items-center justify-center text-2xl';
-          cells[activeIdx].textContent = '';
-          activeIdx = -1;
-        }
-      }
-
-      function lightRandom() {
-        clearActive();
-        const next = Math.floor(Math.random() * 9);
-        activeIdx = next;
-        cells[next].className = 'h-20 rounded-2xl bg-emeraldAccent/25 border-2 border-mintAccent shadow-[0_0_20px_rgba(52,211,153,0.4)] scale-[1.03] transition-all flex items-center justify-center text-2xl cursor-pointer';
-        cells[next].textContent = '🟢';
-      }
-
       function start() {
-        stopTimers();
-        score = 0;
-        timeLeft = 30;
-        playing = true;
-        scoreEl.textContent = '0';
-        timeEl.textContent = '30s';
-        statusEl.textContent = 'Hit the lit emerald nodes!';
-        startBtn.textContent = 'Restart';
-        lightRandom();
-        nodeTimer = setInterval(lightRandom, 680);
-        countdownTimer = setInterval(() => {
-          timeLeft--;
-          timeEl.textContent = `${timeLeft}s`;
-          if (timeLeft <= 0) {
-            playing = false;
-            stopTimers();
-            clearActive();
-            const best = Math.max(score, Number(localStorage.getItem('hl_whack_best') || 0));
-            localStorage.setItem('hl_whack_best', best);
-            statusEl.textContent = `Time's up! Final score: ${score} (Best: ${best})`;
+        clearInterval(spawnInt); clearInterval(timerInt);
+        score = 0; time = 20; scoreEl.textContent = 0; timeEl.textContent = 20;
+        spawnInt = setInterval(() => {
+          cells.forEach(c => c.classList.remove('bg-emerald-400', 'shadow-lg'));
+          activeIdx = Math.floor(Math.random() * 9);
+          cells[activeIdx].classList.add('bg-emerald-400', 'shadow-lg');
+        }, 700);
+        timerInt = setInterval(() => {
+          time--; timeEl.textContent = time;
+          if (time <= 0) {
+            clearInterval(spawnInt); clearInterval(timerInt);
+            cells.forEach(c => c.classList.remove('bg-emerald-400', 'shadow-lg'));
+            activeIdx = -1;
           }
         }, 1000);
       }
-
-      function stopTimers() {
-        clearInterval(nodeTimer);
-        clearInterval(countdownTimer);
-      }
-
-      startBtn.addEventListener('click', start);
-      return stopTimers;
+      document.getElementById('whack-start').onclick = start;
+      return () => { clearInterval(spawnInt); clearInterval(timerInt); };
     }
   </script>
 </body>
