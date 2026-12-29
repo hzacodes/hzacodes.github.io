@@ -863,7 +863,7 @@ function turboCircuit(){
  function makeCity(){
   scene=new THREE.Scene();scene.background=new THREE.Color(0x91b7d2);scene.fog=new THREE.Fog(0x91b7d2,170,460);
   camera=new THREE.PerspectiveCamera(62,stage.clientWidth/Math.max(1,stage.clientHeight),.1,700);
-  renderer=new THREE.WebGLRenderer({antialias:true,alpha:false,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.75));renderer.setSize(stage.clientWidth,stage.clientHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;stage.prepend(renderer.domElement);renderer.domElement.className='nr-canvas';
+  const mobile=matchMedia('(max-width: 760px), (pointer: coarse)').matches;renderer=new THREE.WebGLRenderer({antialias:!mobile,alpha:false,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio||1,mobile?1.15:1.5));renderer.setSize(stage.clientWidth,stage.clientHeight);renderer.shadowMap.enabled=!mobile;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;stage.prepend(renderer.domElement);renderer.domElement.className='nr-canvas';renderer.domElement.style.touchAction='none';
   scene.add(new THREE.HemisphereLight(0xd8efff,0x354337,2.1));const sun=new THREE.DirectionalLight(0xffe5c3,3.1);sun.position.set(-80,120,65);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.camera.left=-150;sun.shadow.camera.right=150;sun.shadow.camera.top=150;sun.shadow.camera.bottom=-150;scene.add(sun);
   const grass=mat(0x426c4a,0,.95),asphalt=mat(0x242a31,.05,.92),line=mat(0xf4f1df,0,.6),curb=mat(0xe4e8e8,.1,.7),buildingMats=[mat(0x8795a0,.2,.65),mat(0xc3b7a5,.1,.7),mat(0x6b8190,.25,.6),mat(0x9d9a8d,.1,.75)],glass=mat(0x35586a,.45,.25),treeMat=mat(0x28583b,0,.9),trunk=mat(0x594432,0,.9);
   const ground=add(scene,new THREE.PlaneGeometry(650,650),grass,0,-.3,0);ground.rotation.x=-Math.PI/2;
@@ -901,23 +901,24 @@ function turboCircuit(){
   const nearGridX=Math.abs(player.position.x-Math.round(player.position.x/50)*50)<7;
   const nearGridZ=Math.abs(player.position.z-Math.round(player.position.z/50)*50)<7;
   const onRoad=onCircuit||nearGridX||nearGridZ;
-  const grip=onRoad?(hand ? 0.58 : 0.98):0.48;
-  const maxSpeed=onRoad?285:105;
-  const engine=throttle?(onRoad?118:62):0;
-  const drag=onRoad?(.48+speed*.012):(2.5+speed*.035);
+  const grip=onRoad?(hand ? 0.62 : 1):0.52;
+  const maxSpeed=onRoad?235:92;
+  const engine=throttle?(onRoad?92:48):0;
+  const drag=onRoad?(.62+speed*.014):(2.8+speed*.04);
   speed+=engine*dt;
   speed-=drag*dt;
-  if(braking)speed-=210*dt;
-  if(hand)speed-=78*dt;
+  if(braking)speed-=185*dt;
+  if(hand)speed-=58*dt;
   speed=Math.max(0,Math.min(maxSpeed,speed));
-  const steerInput=(keys.right?1:0)-(keys.left?1:0);
-  // Steering response builds with speed, while tyre grip limits the yaw rate.
-  steer+=(steerInput-steer)*Math.min(1,dt*(5+speed*.012));
-  const speedFactor=Math.min(1,speed/34);
-  const yawRate=steer*speedFactor*(.35+Math.min(speed,220)/155)*grip*(hand?1.7:1);
+  // Left now turns left from the driver's perspective; steering eases in/out.
+  const steerInput=(keys.left?1:0)-(keys.right?1:0);
+  const steerRate= speed<18?10:7.5;
+  steer+=(steerInput-steer)*Math.min(1,dt*steerRate);
+  const speedFactor=Math.min(1,speed/22);
+  const yawRate=steer*speedFactor*(.48+Math.min(speed,190)/175)*grip*(hand?1.45:1);
   yaw+=yawRate*dt;
   const velocity=speed/3.6;
-  const slip=hand?1.13:1;
+  const slip=hand?1.07:1;
   const oldX=player.position.x,oldZ=player.position.z;player.position.x+=Math.sin(yaw)*velocity*dt*slip;
   player.position.z+=Math.cos(yaw)*velocity*dt*slip;let hit=null;for(const c of colliders){const dx=player.position.x-c.x,dz=player.position.z-c.z,dist=Math.hypot(dx,dz),minDist=c.r+1.75;if(dist<minDist){hit={c,dx,dz,dist,minDist};break}}if(hit){const nx=hit.dist>.001?hit.dx/hit.dist:Math.sin(yaw),nz=hit.dist>.001?hit.dz/hit.dist:Math.cos(yaw);player.position.x=hit.c.x+nx*hit.minDist;player.position.z=hit.c.z+nz*hit.minDist;speed*=.24;steer*=.25;collisionFlash=.22;toast(hit.c.kind==='tree'?'TREE IMPACT':'BUILDING IMPACT')}
   // A soft boundary prevents driving infinitely away from the playable county.
@@ -929,14 +930,14 @@ function turboCircuit(){
   player.position.y=.035+Math.sin(clock*13)*Math.min(.018,speed/13000);
   player.userData.wheels.forEach(w=>{w.rotation.x+=velocity*dt*2.4});
   // Chase camera eases into turns and pulls back as speed rises.
-  const camDist=13+mph*.018,camHeight=7.4+mph*.013;
+  const mobileView=matchMedia('(max-width: 760px), (pointer: coarse)').matches;const camDist=(mobileView?10.5:13)+mph*.012,camHeight=(mobileView?5.8:7.4)+mph*.009;
   const cx=player.position.x-Math.sin(yaw)*camDist,cz=player.position.z-Math.cos(yaw)*camDist;
   camera.position.x+=(cx-camera.position.x)*Math.min(1,dt*3.3);
   camera.position.z+=(cz-camera.position.z)*Math.min(1,dt*3.3);
   camera.position.y+=(camHeight-camera.position.y)*Math.min(1,dt*2.2);
   camera.lookAt(player.position.x+Math.sin(yaw)*7,1.25,player.position.z+Math.cos(yaw)*7);
   camera.fov=59+Math.min(8,mph*.035);camera.updateProjectionMatrix();
-  updateMission(dt);drawMap();
+  updateMission(dt);if(Math.floor(clock*10)!==Math.floor((clock-dt)*10))drawMap();
   status('#nr-speed',String(Math.round(mph)).padStart(3,'0'));
   $('#nr-speed-fill').style.width=Math.min(100,mph/180*100)+'%';
   renderer.render(scene,camera);raf=requestAnimationFrame(frame)
@@ -944,7 +945,7 @@ function turboCircuit(){
  function begin(){if(!ready)return;reset();running=true;paused=false;overlay.classList.add('hidden');$('#nr-mission-hud').classList.add('visible');$('#nr-pause').textContent='Ⅱ PAUSE';last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);toast('WELCOME TO COASTLINE COUNTY')}
  function keydown(e){if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' ','a','d','A','D','w','W','s','S'].includes(e.key)){e.preventDefault();if(e.key==='ArrowLeft'||e.key.toLowerCase()==='a')keys.left=true;if(e.key==='ArrowRight'||e.key.toLowerCase()==='d')keys.right=true;if(e.key==='ArrowUp'||e.key.toLowerCase()==='w')keys.gas=true;if(e.key==='ArrowDown'||e.key.toLowerCase()==='s')keys.brake=true;if(e.key===' ')keys.hand=true}}
  function keyup(e){if(e.key==='ArrowLeft'||e.key.toLowerCase()==='a')keys.left=false;if(e.key==='ArrowRight'||e.key.toLowerCase()==='d')keys.right=false;if(e.key==='ArrowUp'||e.key.toLowerCase()==='w')keys.gas=false;if(e.key==='ArrowDown'||e.key.toLowerCase()==='s')keys.brake=false;if(e.key===' ')keys.hand=false}
- function hold(id,k){const el=$(id);el.style.touchAction='none';el.addEventListener('pointerdown',e=>{e.preventDefault();el.setPointerCapture(e.pointerId);keys[k]=true});['pointerup','pointercancel','lostpointercapture','pointerleave'].forEach(ev=>el.addEventListener(ev,()=>keys[k]=false))}
+ function hold(id,k){const el=$(id);el.style.touchAction='none';el.addEventListener('contextmenu',e=>e.preventDefault());el.addEventListener('pointerdown',e=>{e.preventDefault();try{el.setPointerCapture(e.pointerId)}catch(_){}keys[k]=true;el.classList.add('pressed')});const release=()=>{keys[k]=false;el.classList.remove('pressed')};['pointerup','pointercancel','lostpointercapture'].forEach(ev=>el.addEventListener(ev,release));window.addEventListener('blur',release)}
  hold('#nr-left','left');hold('#nr-right','right');hold('#nr-gas','gas');hold('#nr-brake','brake');
  document.querySelectorAll('.nr-mission').forEach(b=>b.addEventListener('click',()=>selectMission(b.dataset.mission)));
  $('#nr-start').addEventListener('click',()=>{if(paused){paused=false;overlay.classList.add('hidden');$('#nr-pause').textContent='Ⅱ PAUSE';last=performance.now();raf=requestAnimationFrame(frame)}else begin()});
@@ -1092,7 +1093,7 @@ document.addEventListener('keydown',key);document.addEventListener('keyup',up);c
 .nr-stage:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#02050b42,transparent 25%,transparent 75%,#02050b42),linear-gradient(0deg,#02050b9c,transparent 22%,transparent 80%,#02050b4d)}
 .nr-loading{position:absolute;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;background:#030710;color:#dffff0;font:10px "DM Mono",monospace;letter-spacing:2px;transition:opacity .5s}.nr-loading.done{opacity:0;pointer-events:none}.nr-loading span{font-size:8px;color:#6d8c81}.nr-loader{width:36px;height:36px;border:2px solid #1d473b;border-top-color:#2aff9e;border-radius:50%;animation:nrspin .7s linear infinite}@keyframes nrspin{to{transform:rotate(360deg)}}
 .nr-overlay{position:absolute;z-index:8;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:20px;background:radial-gradient(ellipse at center,#06131bc9 0%,#02050b55 70%,transparent 100%);transition:opacity .3s}.nr-overlay.hidden{opacity:0;pointer-events:none}.nr-kicker{font:10px "DM Mono",monospace;letter-spacing:3px;color:#5dffc0}.nr-overlay h2{margin:13px 0 4px;font-size:clamp(56px,10vw,130px);line-height:.78;font-weight:1000;letter-spacing:-.09em;color:#f0fff8;text-shadow:0 5px 35px #00ff9a3b}.nr-overlay h2 i{font-style:normal;color:#20ffa0;-webkit-text-stroke:1px #aaffd5;text-shadow:0 0 30px #00ff9a77}.nr-overlay p{font:10px "DM Mono",monospace;letter-spacing:2px;color:#a1bdb1;margin:19px 0 26px}.nr-start{padding:17px 26px;border:1px solid #aaffd5;border-radius:3px;background:#1aff9b;color:#04120c;font:900 12px "DM Mono",monospace;letter-spacing:1.4px;box-shadow:0 0 32px #1aff9b66;transition:transform .2s,box-shadow .2s}.nr-start:hover{transform:translateY(-3px) scale(1.04);box-shadow:0 0 48px #1aff9b99}.nr-start span{margin-left:20px}.nr-keys{margin-top:24px;font:8px "DM Mono",monospace;letter-spacing:1px;color:#77988b}.nr-bottom{height:78px;flex:none;display:flex;align-items:center;justify-content:space-between;gap:15px;padding:10px clamp(14px,3vw,48px);z-index:5;background:linear-gradient(0deg,#030810,#07111b);border-top:1px solid #4effb51c}.nr-controls{display:flex;align-items:center;gap:8px}.nr-controls button{height:48px;min-width:58px;padding:0 15px;border:1px solid #3a6654;border-radius:8px;background:linear-gradient(145deg,#142b2a,#09151b);color:#baffd9;font:900 14px "DM Mono",monospace;touch-action:none;user-select:none}.nr-controls button:active{background:#18e997;color:#02120a;transform:scale(.96)}#nr-nitro{min-width:94px;color:#9bdcff;border-color:#3877a2}#nr-nitro b{color:#fff;font-size:20px}.nr-tip{font:8px "DM Mono",monospace;letter-spacing:1.3px;color:#67877b}.nr-tip span{color:#27f5a0;padding:0 5px}.nr-pause{padding:10px 13px;border:1px solid #28493e;border-radius:6px;background:#0b1b1a;color:#b8d8c9;font:9px "DM Mono",monospace}.nr-toast{position:absolute;z-index:12;left:50%;top:18%;transform:translate(-50%,-8px);padding:9px 16px;border:1px solid #2aff9a66;background:#04150fdd;color:#6dffc0;font:10px "DM Mono",monospace;letter-spacing:1px;opacity:0;transition:.2s;pointer-events:none}.nr-toast.show{opacity:1;transform:translate(-50%,0)}
-@media(max-width:650px){.nr-hud{height:62px;gap:12px;padding:7px 12px}.nr-brand{font-size:13px}.nr-brand small{font-size:6px}.nr-stat{display:block}.nr-stat small{font-size:7px}.nr-stat strong{display:block;font-size:18px}.nr-stat em{font-size:7px}.nr-icon-btn{width:35px;height:35px}.nr-bottom{height:72px;padding:8px 10px}.nr-controls{gap:5px}.nr-controls button{height:46px;min-width:48px;padding:0 10px}.nr-tip{display:none}.nr-pause{font-size:8px}.nr-keys{font-size:7px;line-height:1.8;max-width:290px}}
+@media(max-width:650px){.nr-hud{height:58px;gap:8px;padding:6px 9px}.nr-brand{font-size:12px}.nr-brand small{font-size:6px}.nr-stat{display:block}.nr-stat small{font-size:6px}.nr-stat strong{display:block;font-size:16px}.nr-stat em{font-size:6px}.nr-icon-btn{width:34px;height:34px}.nr-bottom{height:88px;padding:8px 9px;gap:6px}.nr-controls{gap:7px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%;max-width:420px}.nr-controls button{height:62px;min-width:0;width:100%;padding:0 5px;border-radius:13px;font-size:12px;touch-action:none;-webkit-user-select:none;user-select:none}.nr-controls button.pressed{background:#18e997;color:#02120a;box-shadow:0 0 22px #18e99766;transform:scale(.97)}.nr-tip{display:none}.nr-pause{font-size:8px;white-space:nowrap;padding:9px}.nr-keys{font-size:7px;line-height:1.8;max-width:290px}.nr-stage{touch-action:none}.nr-canvas{touch-action:none}}
 @media(max-height:520px){.nr-hud{height:52px}.nr-bottom{height:60px}.nr-overlay h2{font-size:clamp(43px,9vh,76px)}.nr-overlay p{margin:10px 0 13px}.nr-keys{margin-top:12px}}
 @media(prefers-reduced-motion:reduce){.nr-loader{animation:none}.nr-overlay,.nr-loading{transition:none}}
 </style>
