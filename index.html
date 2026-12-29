@@ -128,13 +128,43 @@ body.light .footer{color:#607064}
 @media(max-width:760px){.topbar{height:72px;margin-top:8px;padding:0 14px;gap:14px}.topbar nav{margin-left:0;gap:13px}.topbar nav a{font-size:9px}.theme-toggle{margin-left:auto}}
 @media(max-width:480px){.topbar{height:66px;padding:0 12px}.brand{font-size:22px}.topbar nav{gap:10px}.topbar nav a{font-size:8px;letter-spacing:.5px}.theme-toggle{width:32px;height:32px;flex-basis:32px}.menu{padding:7px 9px;font-size:11px}}
 
+
+/* Arcade polish: count, cards, game interfaces */
+#game-count{color:var(--green);font-weight:800;font-variant-numeric:tabular-nums}
+.arcade-tools{margin-top:2px;margin-bottom:24px}
+.game{isolation:isolate;transition:transform .28s cubic-bezier(.2,.8,.2,1),border-color .25s,box-shadow .3s,background .25s}
+.game:before{content:"";position:absolute;inset:0;z-index:-1;opacity:0;background:radial-gradient(circle at 85% 0%,#a4f47b15,transparent 55%);transition:opacity .3s}
+.game:hover{transform:translateY(-6px) scale(1.012);box-shadow:0 16px 38px #0005,0 0 0 1px #a4f47b12}
+.game:hover:before{opacity:1}
+.game button{transition:letter-spacing .2s,color .2s}
+.game button:hover{letter-spacing:1px}
+.game .symbol{font-size:19px;letter-spacing:1px}
+.mine-board{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;width:min(340px,100%)}
+.mine-cell{aspect-ratio:1;min-width:0;padding:0!important;border-radius:5px!important;background:#1c2a20!important;border:1px solid #38513d!important;font:700 13px "DM Mono",monospace!important;color:#a4f47b!important}
+.mine-cell.opened{background:#0b120d!important;border-color:#24392a!important}
+.mine-cell.mine{background:#6b3434!important;color:#fff!important}
+.simon-board{display:grid;grid-template-columns:repeat(2, minmax(90px,130px));gap:10px}
+.simon-pad{height:110px;border-radius:15px!important;opacity:.7;transition:filter .12s,transform .12s,opacity .12s!important}
+.simon-pad.p0{background:#238c4b!important}.simon-pad.p1{background:#b43e42!important}.simon-pad.p2{background:#326bc4!important}.simon-pad.p3{background:#c5a52b!important}
+.simon-pad.lit{filter:brightness(1.9)!important;opacity:1;transform:scale(.96);box-shadow:0 0 25px currentColor}
+.arcade-canvas{width:min(420px,100%);height:auto;border:1px solid var(--line);border-radius:11px;background:#07100a;touch-action:pan-y}
+.connect-board{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;width:min(350px,100%);padding:9px;background:#13251a;border:1px solid #35513b;border-radius:12px}
+.cf-drop{padding:3px!important;min-width:0;font-size:13px!important}
+.cf-cell{aspect-ratio:1;border-radius:50%;background:#08100b;border:1px solid #34513a}
+.cf-cell.green{background:#4fbb70;box-shadow:inset 0 2px 5px #fff3,0 0 8px #4fbb7066}
+.cf-cell.lime{background:#b4ef65;box-shadow:inset 0 2px 5px #fff5,0 0 8px #b4ef6566}
+@keyframes card-arrive{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+.game{animation:card-arrive .55s both}
+.game:nth-child(2n){animation-delay:.04s}.game:nth-child(3n){animation-delay:.08s}
+@media(prefers-reduced-motion:reduce){.game{animation:none!important}}
+
 </style>
 </head>
 <body>
 <header class="wrap topbar"><a class="brand" href="#home">hza<span>.</span></a><nav id="nav"><a href="#games">ARCADE</a><a href="#projects">COMING SOON</a><a href="#about">ABOUT</a><a href="#contact">CONTACT</a></nav><button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch color theme" title="Switch color theme">◐</button><button class="menu" id="menu" aria-label="Toggle navigation" aria-expanded="false">Menu</button></header>
 <main>
 <div class="wrap hero" id="home"><canvas id="constellation" aria-hidden="true"></canvas><div class="hero-orbit" aria-hidden="true"><i></i></div><div class="hero-copy"><div class="eyebrow">Independent developer · hzacodes</div><h1>Ideas into<br><em>interactive</em><br>things.</h1><p class="lead">Hey, I’m hza. I build little things for the web — experiments, useful tools, and games worth taking a break for.</p><div class="actions"><a class="btn primary" href="#games">Explore the arcade ↗</a><a class="btn" href="#projects">View projects</a></div></div><div class="hero-card"><div class="terminal-top"><i></i><i></i><i></i></div><div class="terminal-code"><div><span class="dim">const</span> developer = {</div><div>&nbsp;&nbsp;name: <b>'hza'</b>,</div><div>&nbsp;&nbsp;focus: <b>'the web'</b>,</div><div>&nbsp;&nbsp;status: <b>'building'</b>,</div><div>&nbsp;&nbsp;stack: [<b>'HTML'</b>, <b>'CSS'</b>,</div><div>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>'JavaScript'</b>]</div><div>};</div></div><div class="status">AVAILABLE FOR NEW IDEAS</div></div></div>
-<section id="games"><div class="wrap"><div class="section-head"><div><div class="eyebrow">Take a break</div><h2>The mini arcade<span style="color:var(--green)">.</span></h2><p>Six quick games. No downloads, just play.</p></div><span class="mono">01 / PLAY</span></div><div class="arcade-tools"><label class="arcade-search"><span>⌕</span><input id="game-search" type="search" placeholder="Find a game..." aria-label="Search games"></label><div class="arcade-actions"><button class="filter-chip active" data-filter="all">All games</button><button class="filter-chip" data-filter="quick">Quick play</button><button class="filter-chip" data-filter="brain">Brain games</button><button class="random-game" id="random-game">Surprise me ↗</button></div></div><div class="games" id="games-grid">
+<section id="games"><div class="wrap"><div class="section-head"><div><div class="eyebrow">Take a break</div><h2>The mini arcade<span style="color:var(--green)">.</span></h2><p><span id="game-count">10</span> games and counting. No downloads, just play.</p></div><span class="mono">01 / PLAY</span></div><div class="arcade-tools"><label class="arcade-search"><span>⌕</span><input id="game-search" type="search" placeholder="Find a game..." aria-label="Search games"></label><div class="arcade-actions"><button class="filter-chip active" data-filter="all">All games</button><button class="filter-chip" data-filter="quick">Quick play</button><button class="filter-chip" data-filter="brain">Brain games</button><button class="random-game" id="random-game">Surprise me ↗</button></div></div><div class="games" id="games-grid">
 <article class="game"><div class="symbol">01 / S</div><h3>Snake</h3><p>Eat, grow, and try not to run into yourself.</p><button data-game="snake">PLAY GAME <span>↗</span></button></article>
 <article class="game"><div class="symbol">02 / X</div><h3>Tic-Tac-Toe</h3><p>A quick match against a friend on the same screen.</p><button data-game="ttt">PLAY GAME <span>↗</span></button></article>
 <article class="game"><div class="symbol">03 / M</div><h3>Memory Match</h3><p>Find all six pairs with as few moves as possible.</p><button data-game="memory">PLAY GAME <span>↗</span></button></article>
@@ -145,6 +175,11 @@ body.light .footer{color:#607064}
 <article class="game"><div class="symbol">08 / GRID</div><h3>Lights Out</h3><p>Switch off every light. Each move changes nearby tiles.</p><button data-game="lights">PLAY GAME <span>↗</span></button></article>
 <article class="game"><div class="symbol">09 / TYPE</div><h3>Typing Sprint</h3><p>Test your typing speed and accuracy against the clock.</p><button data-game="typing">PLAY GAME <span>↗</span></button></article>
 <article class="game"><div class="symbol">10 / PONG</div><h3>Neon Pong</h3><p>A quick arcade rally. Move your paddle and beat the CPU.</p><button data-game="pong">PLAY GAME <span>↗</span></button></article>
+
+<article class="game"><div class="symbol">11 / MINE</div><h3>Minefield</h3><p>Use logic to reveal safe tiles without hitting a mine.</p><button data-game="mines">PLAY GAME <span>↗</span></button></article>
+<article class="game"><div class="symbol">12 / SIMON</div><h3>Simon Says</h3><p>Remember the growing sequence of lights and sounds.</p><button data-game="simon">PLAY GAME <span>↗</span></button></article>
+<article class="game"><div class="symbol">13 / BREAK</div><h3>Neon Breakout</h3><p>Keep the ball alive and clear the neon brick wall.</p><button data-game="breakout">PLAY GAME <span>↗</span></button></article>
+<article class="game"><div class="symbol">14 / FOUR</div><h3>Connect Four</h3><p>Challenge a friend. Connect four pieces before they do.</p><button data-game="connect">PLAY GAME <span>↗</span></button></article>
 </div></div></section>
 <section id="projects"><div class="wrap"><div class="section-head"><div><div class="eyebrow">Under construction</div><h2>More coming soon<span style="color:var(--green)">.</span></h2><p>I'm working on a few things. This space will be updated when they're ready.</p></div><span class="mono">02 / SOON</span></div><div class="soon-card"><div class="soon-mark">↗</div><div><div class="tag">WORK IN PROGRESS</div><h3>Something is in the works.</h3><p>New projects and experiments will show up here soon. Check back later.</p></div><span class="soon-status"><i></i> IN PROGRESS</span></div></div></section>
 <section id="about"><div class="wrap"><div class="section-head"><div><div class="eyebrow">A little about me</div><h2>Curious by default<span style="color:var(--green)">.</span></h2></div><span class="mono">03 / INFO</span></div><div class="about-grid"><div><p>I'm a high school senior with a strong interest in engineering and technology. I enjoy learning how things work, exploring new ideas, and building things on the web. I'm always curious about what's possible and what I can create next.</p><p>Outside of building, you can find me on Instagram.</p><div class="social-links"><a class="instagram-link" href="https://www.instagram.com/hzacodes/" target="_blank" rel="noopener noreferrer">Instagram · @hzacodes ↗</a><a class="instagram-link" href="https://www.tiktok.com/@hzacodes" target="_blank" rel="noopener noreferrer">TikTok · @hzacodes ↗</a></div></div><div><div class="mono">TOOLS I LIKE WORKING WITH</div><div class="stack"><span>HTML5</span><span>CSS</span><span>JavaScript</span><span>Canvas</span><span>Tailwind</span><span>GitHub Pages</span></div></div></div></div></section>
@@ -173,6 +208,10 @@ if(type==='2048')game2048();
 if(type==='lights')lights();
 if(type==='typing')typing();
 if(type==='pong')pong();
+if(type==='mines')mines();
+if(type==='simon')simon();
+if(type==='breakout')breakout();
+if(type==='connect')connectFour();
 }
 function snake(){
 show('Snake', '<div class="mono">USE ARROW KEYS OR THE BUTTONS</div><div class="game-status" id="s-score">Score: 0</div><canvas class="snake" id="s-canvas" width="300" height="300"></canvas><div class="controls"><button data-dir="up">↑</button><button data-dir="left">←</button><button data-dir="down">↓</button><button data-dir="right">→</button><button id="s-reset">Restart</button></div>');
@@ -238,7 +277,8 @@ if('IntersectionObserver' in window){const navObserver=new IntersectionObserver(
  const grid=document.getElementById('games-grid'),search=document.getElementById('game-search'),chips=[...document.querySelectorAll('[data-filter]')],random=document.getElementById('random-game');
  if(!grid||!search)return;
  const cards=[...grid.querySelectorAll('.game')];let category='all',empty=null;
- const categories={snake:'quick',ttt:'brain',memory:'brain',reaction:'quick',guess:'brain',whack:'quick','2048':'brain',lights:'brain',typing:'quick',pong:'quick'};
+ const categories={snake:'quick',ttt:'brain',memory:'brain',reaction:'quick',guess:'brain',whack:'quick','2048':'brain',lights:'brain',typing:'quick',pong:'quick',mines:'brain',simon:'brain',breakout:'quick',connect:'brain'};
+ const count=document.getElementById('game-count');if(count)count.textContent=cards.length;
  function filter(){const q=search.value.trim().toLowerCase();let count=0;cards.forEach(card=>{const type=categories[card.querySelector('[data-game]').dataset.game],matchText=card.innerText.toLowerCase().includes(q),matchCategory=category==='all'||type===category,visible=matchText&&matchCategory;card.hidden=!visible;if(visible)count++});if(!count){if(!empty){empty=document.createElement('div');empty.className='empty-games';empty.textContent='No games match that search. Try another name.';grid.append(empty)}}else if(empty){empty.remove();empty=null}}
  search.addEventListener('input',filter);
  chips.forEach(chip=>chip.addEventListener('click',()=>{category=chip.dataset.filter;chips.forEach(c=>c.classList.toggle('active',c===chip));filter()}));
@@ -277,6 +317,41 @@ function reset(){clearInterval(timer);phrase=quotes[Math.floor(Math.random()*quo
 function pong(){
 show('Neon Pong','<div class="game-status" id="p-status">You 0 — 0 CPU</div><canvas id="p-canvas" width="360" height="240" class="pong-canvas"></canvas><div class="controls"><button id="p-start">Start / restart</button><span class="note">Move with ↑ ↓ or W / S</span></div>');
 const c=$('#p-canvas'),ctx=c.getContext('2d');let y=100,cy=100,bx=180,by=120,vx=3,vy=2,player=0,cpu=0,raf=0,running=false;function draw(){ctx.fillStyle='#07100a';ctx.fillRect(0,0,360,240);ctx.setLineDash([5,7]);ctx.strokeStyle='#31533a';ctx.beginPath();ctx.moveTo(180,0);ctx.lineTo(180,240);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#a4f47b';ctx.fillRect(12,y,7,42);ctx.fillRect(341,cy,7,42);ctx.beginPath();ctx.arc(bx,by,6,0,7);ctx.fill();ctx.fillStyle='#78917c';ctx.font='18px monospace';ctx.fillText(player+'   '+cpu,150,22)}function step(){if(!running)return;bx+=vx;by+=vy;if(by<5||by>235)vy*=-1;cy+=((by-21)-cy)*.055;cy=Math.max(0,Math.min(198,cy));if(bx<23&&bx>14&&by>y-4&&by<y+46){vx=Math.abs(vx)*1.04;vy+=(by-(y+21))*.08}if(bx>337&&by>cy-4&&by<cy+46){vx=-Math.abs(vx)*1.04;vy+=(by-(cy+21))*.08}if(bx<0){cpu++;resetBall()}if(bx>360){player++;resetBall()}if(player>=5||cpu>=5){running=false;$('#p-status').textContent=player>=5?'You win!':'CPU wins!'}else $('#p-status').textContent='You '+player+' — '+cpu+' CPU';draw();if(running)raf=requestAnimationFrame(step)}function resetBall(){bx=180;by=120;vx=(Math.random()>.5?1:-1)*3;vy=(Math.random()-.5)*4}function key(e){if(['ArrowUp','ArrowDown','w','s','W','S'].includes(e.key)){e.preventDefault();y=Math.max(0,Math.min(198,y+(e.key==='ArrowUp'||e.key.toLowerCase()==='w'?-22:22)));draw()}}document.addEventListener('keydown',key);$('#p-start').onclick=()=>{cancelAnimationFrame(raf);player=cpu=0;y=cy=100;resetBall();running=true;step()};draw();cleanup=()=>{running=false;cancelAnimationFrame(raf);document.removeEventListener('keydown',key)}
+}
+
+function mines(){
+show('Minefield','<div class="game-status" id="mi-status">10 mines · Right-click to flag</div><div class="mine-board" id="mi-board"></div><div class="controls"><button id="mi-reset">New field</button><span class="note">Tap to reveal · right-click to flag</span></div>');
+const board=$('#mi-board');let cells=[],ended=false,revealed=0,flags=0;
+function start(){cells=Array.from({length:64},()=>({mine:false,n:0,open:false,flag:false}));let placed=0;while(placed<10){let i=Math.floor(Math.random()*64);if(!cells[i].mine){cells[i].mine=true;placed++}}cells.forEach((c,i)=>{if(c.mine)return;let x=i%8,y=Math.floor(i/8);for(let yy=Math.max(0,y-1);yy<=Math.min(7,y+1);yy++)for(let xx=Math.max(0,x-1);xx<=Math.min(7,x+1);xx++)if(cells[yy*8+xx].mine)c.n++});ended=false;revealed=flags=0;draw();status('10 mines · Right-click to flag')}
+function status(msg){$('#mi-status').textContent=msg||'Revealed: '+revealed+'/54 · Flags: '+flags+'/10'}
+function reveal(i){let c=cells[i];if(c.open||c.flag||ended)return;c.open=true;revealed++;if(c.mine){ended=true;cells.forEach(x=>{if(x.mine)x.open=true});draw();status('Boom — field lost. Try again.');return}if(c.n===0){let x=i%8,y=Math.floor(i/8);for(let yy=Math.max(0,y-1);yy<=Math.min(7,y+1);yy++)for(let xx=Math.max(0,x-1);xx<=Math.min(7,x+1);xx++){let j=yy*8+xx;if(!cells[j].open)reveal(j)}}if(revealed===54){ended=true;status('Field cleared. Nice work!')}draw()}
+function draw(){board.innerHTML='';cells.forEach((c,i)=>{let b=document.createElement('button');b.className='mine-cell'+(c.open?' opened':'')+(c.mine&&c.open?' mine':'');b.textContent=c.open?(c.mine?'✹':c.n||''):(c.flag?'⚑':'');b.disabled=c.open||ended;b.onclick=()=>reveal(i);b.oncontextmenu=e=>{e.preventDefault();if(c.open||ended)return;c.flag=!c.flag;flags+=c.flag?1:-1;draw();status()};board.append(b)})}
+$('#mi-reset').onclick=start;start()
+}
+function simon(){
+show('Simon Says','<div class="game-status" id="si-status">Press start and remember the pattern.</div><div class="simon-board"><button class="simon-pad p0" data-pad="0" aria-label="Green"></button><button class="simon-pad p1" data-pad="1" aria-label="Red"></button><button class="simon-pad p2" data-pad="2" aria-label="Blue"></button><button class="simon-pad p3" data-pad="3" aria-label="Yellow"></button></div><div class="controls"><button id="si-start">Start sequence</button></div>');
+const pads=[...document.querySelectorAll('.simon-pad')];let seq=[],pos=0,playing=false,round=0,timers=[];
+function flash(i){pads[i].classList.add('lit');let t=setTimeout(()=>pads[i].classList.remove('lit'),330);timers.push(t)}
+function play(){playing=true;pos=0;$('#si-status').textContent='Watch the sequence...';seq.forEach((v,i)=>{let t=setTimeout(()=>flash(v),550+i*620);timers.push(t)});let t=setTimeout(()=>{playing=false;$('#si-status').textContent='Your turn · '+seq.length+' steps';},550+seq.length*620);timers.push(t)}
+function next(){seq.push(Math.floor(Math.random()*4));round=seq.length;play()}
+pads.forEach((p,i)=>p.onclick=()=>{if(playing||!seq.length)return;flash(i);if(i!==seq[pos]){$('#si-status').textContent='Not quite — reached round '+round+'. Start again!';seq=[];return}pos++;if(pos===seq.length){$('#si-status').textContent='Correct! Next round...';playing=true;let t=setTimeout(next,700);timers.push(t)}});
+$('#si-start').onclick=()=>{timers.forEach(clearTimeout);timers=[];seq=[];next()};cleanup=()=>timers.forEach(clearTimeout)
+}
+function breakout(){
+show('Neon Breakout','<div class="game-status" id="br-status">Clear the bricks · Lives: 3</div><canvas id="br-canvas" width="420" height="330" class="arcade-canvas"></canvas><div class="controls"><button id="br-start">Start / restart</button><span class="note">Move with ← → or A / D · mouse works too</span></div>');
+const c=$('#br-canvas'),ctx=c.getContext('2d');let paddle=170,ball={x:210,y:270,vx:3,vy:-3},bricks=[],lives=3,score=0,run=false,raf=0;
+function reset(){paddle=170;ball={x:210,y:270,vx:3,vy:-3};bricks=Array.from({length:40},(_,i)=>({x:9+(i%8)*51,y:25+Math.floor(i/8)*22,alive:true}));lives=3;score=0;run=false;draw();$('#br-status').textContent='Clear the bricks · Lives: 3'}
+function draw(){ctx.fillStyle='#07100a';ctx.fillRect(0,0,420,330);bricks.forEach((b,i)=>{if(b.alive){ctx.fillStyle=['#a4f47b','#67d58a','#438a61','#315d42'][Math.floor(i/8)%4];ctx.fillRect(b.x,b.y,45,15)}});ctx.fillStyle='#a4f47b';ctx.fillRect(paddle,306,80,9);ctx.beginPath();ctx.arc(ball.x,ball.y,6,0,Math.PI*2);ctx.fill()}
+function step(){if(!run)return;ball.x+=ball.vx;ball.y+=ball.vy;if(ball.x<6||ball.x>414)ball.vx*=-1;if(ball.y<6)ball.vy=Math.abs(ball.vy);if(ball.y>298&&ball.y<318&&ball.x>paddle-5&&ball.x<paddle+85){ball.vy=-Math.abs(ball.vy);ball.vx+=(ball.x-(paddle+40))*.045}let b=bricks.find(b=>b.alive&&ball.x>b.x-5&&ball.x<b.x+50&&ball.y>b.y-5&&ball.y<b.y+20);if(b){b.alive=false;ball.vy*=-1;score++;$('#br-status').textContent='Score: '+score+'/40 · Lives: '+lives}if(ball.y>335){lives--;if(lives<=0){run=false;$('#br-status').textContent='Game over · Score: '+score}else{ball={x:210,y:270,vx:3,vy:-3};$('#br-status').textContent='Lives: '+lives+' · Score: '+score}}if(score===40){run=false;$('#br-status').textContent='All bricks cleared!'}draw();if(run)raf=requestAnimationFrame(step)}
+function key(e){if(e.key==='ArrowLeft'||e.key.toLowerCase()==='a'){e.preventDefault();paddle=Math.max(0,paddle-24)}if(e.key==='ArrowRight'||e.key.toLowerCase()==='d'){e.preventDefault();paddle=Math.min(340,paddle+24)}draw()}
+function pointer(e){const r=c.getBoundingClientRect();paddle=Math.max(0,Math.min(340,(e.clientX-r.left)*420/r.width-40));draw()}
+document.addEventListener('keydown',key);c.addEventListener('pointermove',pointer);$('#br-start').onclick=()=>{cancelAnimationFrame(raf);reset();run=true;step()};reset();cleanup=()=>{run=false;cancelAnimationFrame(raf);document.removeEventListener('keydown',key);c.removeEventListener('pointermove',pointer)}
+}
+function connectFour(){
+show('Connect Four','<div class="game-status" id="cf-status">Green plays first</div><div class="connect-board" id="cf-board"></div><div class="controls"><button id="cf-reset">New match</button></div>');
+const board=$('#cf-board');let cells=Array(42).fill(0),turn=1,done=false;function render(){board.innerHTML='';for(let col=0;col<7;col++){let b=document.createElement('button');b.className='cf-drop';b.textContent='↓';b.onclick=()=>drop(col);board.append(b)}for(let row=0;row<6;row++)for(let col=0;col<7;col++){let cell=document.createElement('div');cell.className='cf-cell '+(cells[row*7+col]===1?'green':cells[row*7+col]===2?'lime':'');board.append(cell)}}
+function drop(col){if(done)return;let row=-1;for(let r=5;r>=0;r--)if(!cells[r*7+col]){row=r;break}if(row<0)return;cells[row*7+col]=turn;let won=false;for(let dr=-1;dr<=1;dr++)for(let dc=-1;dc<=1;dc++){if(!dr&&!dc)continue;let n=1;for(let s of [-1,1]){let rr=row+dr*s,cc=col+dc*s;while(rr>=0&&rr<6&&cc>=0&&cc<7&&cells[rr*7+cc]===turn){n++;rr+=dr*s;cc+=dc*s}}if(n>=4)won=true}if(won){done=true;$('#cf-status').textContent=(turn===1?'Green':'Lime')+' wins!'}else if(cells.every(Boolean)){done=true;$('#cf-status').textContent='Draw game'}else{turn=3-turn;$('#cf-status').textContent=(turn===1?'Green':'Lime')+' to play'}render()}
+$('#cf-reset').onclick=()=>{cells=Array(42).fill(0);turn=1;done=false;$('#cf-status').textContent='Green plays first';render()};render()
 }
 </script>
 </body>
