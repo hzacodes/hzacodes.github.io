@@ -39,6 +39,22 @@ body.light .menu,body.light .theme-toggle{background:#fff;color:#1a5c36;border-c
 .topbar .theme-toggle:hover{transform:rotate(18deg);border-color:var(--site-green)}
 .topbar .menu{border-color:var(--site-line);background:var(--site-panel);color:var(--site-text)}
 </style>
+<style id="hza-scrollbar-theme">
+:root{--hza-scroll-thumb:#397e58;--hza-scroll-thumb-hover:#8ce7a2;--hza-scroll-track:#08110c}
+body.light{--hza-scroll-thumb:#8bb99a;--hza-scroll-thumb-hover:#237b49;--hza-scroll-track:#e8f0e9}
+html{scrollbar-gutter:stable;scrollbar-width:auto}
+::-webkit-scrollbar{width:12px;height:12px}
+::-webkit-scrollbar-track{background:var(--hza-scroll-track);border-left:1px solid #ffffff08}
+::-webkit-scrollbar-thumb{min-height:42px;border:3px solid transparent;border-radius:20px;background:linear-gradient(180deg,#a4f47b,#45b978 52%,#26754d) padding-box;box-shadow:inset 0 0 0 1px #ffffff24}
+::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,#d1ffb0,#75e49b 55%,#39a66a) padding-box;border-width:2px}
+::-webkit-scrollbar-thumb:active{background:linear-gradient(180deg,#e0ffc8,#8ce7a2) padding-box}
+::-webkit-scrollbar-corner{background:var(--hza-scroll-track)}
+body.light ::-webkit-scrollbar-track{background:var(--hza-scroll-track)}
+body.light ::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#4aa76d,#237b49) padding-box}
+body.light ::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,#75c991,#17663b) padding-box}
+@supports not selector(::-webkit-scrollbar){html{scrollbar-width:thin;scrollbar-color:var(--hza-scroll-thumb) var(--hza-scroll-track)}}
+@media(forced-colors:active){html{scrollbar-color:auto}::-webkit-scrollbar-thumb{background:CanvasText;border:2px solid Canvas}}
+</style>
 </head>
 <body>
 <header class="wrap topbar"><a class="brand" href="/" aria-label="HZA Codes home">hza<span>.</span></a><nav id="site-nav" aria-label="Main navigation"><a href="#about">ABOUT</a><a href="/games/">GAMES ↗</a><a href="https://github.com/hzacodes" target="_blank" rel="noopener noreferrer">GITHUB</a></nav><button class="theme-toggle" id="site-theme-toggle" type="button" aria-label="Switch to light theme" title="Switch theme">◐</button><button class="menu" id="site-menu" type="button" aria-controls="site-nav" aria-expanded="false">Menu</button></header>
