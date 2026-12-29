@@ -405,6 +405,19 @@ section.is-visible .section-head h2:after{transform:scaleX(1)}
 @media(max-width:760px){.modal{padding:10px}.modal-box{max-height:94vh;padding:17px}.modal-head{top:-17px}.play-area{padding:12px 5px}}
 @media(prefers-reduced-motion:reduce){.modal,.modal-box,.hero h1,.section-head h2:after{transition:none!important;animation:none!important;transform:none!important;filter:none!important}}
 
+
+/* Shared animated 3D worlds for the arcade */
+#modal .modal-box{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(145deg,#0b1712ed,#07100ded);backdrop-filter:blur(18px);box-shadow:0 30px 100px #000b,0 0 55px #48e88b0c}
+#modal .modal-head,#modal .modal-help,#modal .play-area{position:relative;z-index:1}
+#modal .play-area{isolation:isolate;overflow:hidden;border-radius:12px}
+#modal .arcade-world{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;opacity:.42}
+#modal .play-area>*:not(.arcade-world){position:relative;z-index:1}
+#modal .play-area .game-status{padding:4px 10px;border:1px solid #7ceaa42b;border-radius:8px;background:#07130dcc;backdrop-filter:blur(8px)}
+#modal .play-area canvas:not(.arcade-world){box-shadow:0 14px 45px #0008,0 0 24px #48e88b16;border:1px solid #8ce9aa35;border-radius:12px}
+#modal .play-area button{transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+#modal .play-area button:hover{transform:translateY(-2px);box-shadow:0 7px 22px #5de9951b}
+#modal .modal-head h2{letter-spacing:-.7px;text-shadow:0 0 22px #80f2a51b}
+@media(prefers-reduced-motion:reduce){#modal .play-area button{transition:none}}
 </style>
 </head>
 <body>
@@ -430,7 +443,7 @@ section.is-visible .section-head h2:after{transform:scaleX(1)}
 <article class="game"><div class="symbol">14 / FOUR</div><h3>Connect Four</h3><p>Challenge a friend. Connect four pieces before they do.</p><button data-game="connect">PLAY GAME <span>↗</span></button></article>
 <article class="game"><div class="symbol">15 / MAZE</div><h3>Maze Runner</h3><p>Navigate a freshly generated maze and find the exit before time runs out.</p><button data-game="maze">PLAY GAME <span>↗</span></button></article>
 <article class="game"><div class="symbol">16 / ORBIT</div><h3>Orbit Drift</h3><p>Dodge incoming space debris, survive longer, and beat your personal best.</p><button data-game="orbit">PLAY GAME <span>↗</span></button></article>
-<article class="game"><div class="symbol">17 / RACE</div><h3>Turbo Circuit</h3><p>Weave through traffic, collect boosts, and chase your best distance.</p><button data-game="race">PLAY GAME <span>↗</span></button></article>
+<article class="game"><div class="symbol">17 / RACE</div><h3>Neon Rush</h3><p>Race through a neon-lit city, dodge traffic, and chase your best distance.</p><button data-game="race">PLAY GAME <span>↗</span></button></article>
 <article class="game"><div class="symbol">18 / COLOR</div><h3>Color Switch</h3><p>Match the moving gates with the right color.</p><button data-game="colors">PLAY GAME <span>↗</span></button></article>
 <article class="game"><div class="symbol">19 / STACK</div><h3>Stack Tower</h3><p>Drop moving platforms and build the tallest tower you can.</p><button data-game="stack">PLAY GAME <span>↗</span></button></article>
 </div></div></section>
@@ -447,7 +460,39 @@ $('#menu').onclick=()=>{let open=$('#nav').classList.toggle('show');$('#menu').s
 $('#nav').querySelectorAll('a').forEach(a=>a.onclick=()=>{$('#nav').classList.remove('show');$('#menu').setAttribute('aria-expanded','false');$('#menu').setAttribute('aria-label','Open navigation');$('#menu').textContent='Menu'});
 // Project listings are coming soon, so there is no project search field yet.
 let lastGameFocus=null;
-function show(title,html){cleanup();cleanup=()=>{};lastGameFocus=document.activeElement;$('#modal-title').textContent=title;area.innerHTML=html;modal.classList.add('open');document.body.classList.add('modal-active');$('#close').focus()}
+function show(title,html){cleanup();cleanup=()=>{};lastGameFocus=document.activeElement;$('#modal-title').textContent=title;area.innerHTML=html;modal.classList.add('open');document.body.classList.add('modal-active');$('#close').focus();if(title!=='NEON RUSH')startArcadeWorld(title)}
+function startArcadeWorld(title){
+ const host=area,canvas=document.createElement('canvas');canvas.className='arcade-world';canvas.setAttribute('aria-hidden','true');host.prepend(canvas);
+ let renderer,raf=0,alive=true,scene,camera,group,resizeObs;
+ const finish=()=>{alive=false;cancelAnimationFrame(raf);resizeObs?.disconnect();if(renderer){renderer.dispose();renderer.domElement.remove()}};
+ cleanup=finish;
+ const boot=()=>{
+ if(!alive||!window.THREE)return;
+ try{
+  renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true,powerPreference:'low-power'});renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));renderer.setSize(host.clientWidth,host.clientHeight);
+  scene=new THREE.Scene();camera=new THREE.PerspectiveCamera(42,host.clientWidth/Math.max(1,host.clientHeight),.1,100);camera.position.set(0,2.4,9);camera.lookAt(0,0,0);
+  scene.add(new THREE.AmbientLight(0x9bcbb0,1.35));const key=new THREE.PointLight(0x7cf5a0,24,18);key.position.set(3,4,4);scene.add(key);
+  group=new THREE.Group();scene.add(group);
+  const floor=new THREE.GridHelper(24,32,0x3c8e5d,0x1b4832);floor.position.y=-2.25;group.add(floor);
+  const mat=(c,m=0.35)=>new THREE.MeshStandardMaterial({color:c,metalness:m,roughness:.32,emissive:c,emissiveIntensity:.13});
+  const green=mat(0x3de88d,.55),blue=mat(0x4b9dff,.55),dark=mat(0x132b22,.7),gold=mat(0xffc56e,.45);
+  const shape=title.toLowerCase();let kind=shape.includes('snake')||shape.includes('maze')?'path':shape.includes('pong')||shape.includes('breakout')||shape.includes('stack')?'blocks':shape.includes('memory')||shape.includes('tic')||shape.includes('connect')||shape.includes('2048')||shape.includes('mine')||shape.includes('lights')?'tiles':shape.includes('orbit')||shape.includes('simon')||shape.includes('color')?'orbs':'tech';
+  for(let i=0;i<22;i++){
+   let mesh;
+   if(kind==='orbs'){mesh=new THREE.Mesh(new THREE.IcosahedronGeometry(.22+(i%3)*.07,1),i%3?green:blue)}
+   else if(kind==='path'){mesh=new THREE.Mesh(new THREE.TorusGeometry(.38,.09,8,24),i%4?green:gold)}
+   else if(kind==='blocks'){mesh=new THREE.Mesh(new THREE.BoxGeometry(.45,.45,.45),i%4?blue:green)}
+   else if(kind==='tiles'){mesh=new THREE.Mesh(new THREE.BoxGeometry(.5,.16,.5),i%4?dark:green)}
+   else {mesh=new THREE.Mesh(new THREE.OctahedronGeometry(.34,0),i%3?green:blue)}
+   const a=i*2.399,rad=1.3+(i%4)*.42;mesh.position.set(Math.cos(a)*rad,(i%5)*.55-1.2,Math.sin(a)*rad-1.5);mesh.rotation.set(a*.5,a,a*.3);group.add(mesh);
+  }
+  const rings=new THREE.Group();scene.add(rings);for(let i=0;i<3;i++){const ring=new THREE.Mesh(new THREE.TorusGeometry(2.3+i*.48,.012,5,100),i===1?blue:green);ring.rotation.x=Math.PI/2.5+i*.25;rings.add(ring)}
+  let last=0;const frame=t=>{if(!alive)return;const dt=Math.min(.04,(t-last)/1000||0);last=t;group.rotation.y+=dt*.13;group.children.forEach((m,i)=>{if(m.isMesh){m.rotation.x+=dt*(.18+i%3*.05);m.rotation.y+=dt*(.25+i%4*.04);m.position.y+=Math.sin(t*.0007+i)*dt*.22}});rings.rotation.y-=dt*.08;renderer.render(scene,camera);raf=requestAnimationFrame(frame)};raf=requestAnimationFrame(frame);
+  resizeObs=new ResizeObserver(()=>{if(!renderer)return;const w=host.clientWidth,h=Math.max(1,host.clientHeight);renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()});resizeObs.observe(host);
+ }catch(e){canvas.remove()}
+ };
+ if(window.THREE)boot();else{let script=document.querySelector('script[data-arcade-three]');if(!script){script=document.createElement('script');script.src='https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js';script.dataset.arcadeThree='1';document.head.append(script)}script.addEventListener('load',boot,{once:true});script.addEventListener('error',()=>canvas.remove(),{once:true})}
+}
 function close(){cleanup();modal.classList.remove('open');document.body.classList.remove('modal-active');area.innerHTML='';if(lastGameFocus&&lastGameFocus.isConnected)lastGameFocus.focus()}
 $('#close').onclick=close;modal.onclick=e=>{if(e.target===modal)close()};document.addEventListener('keydown',e=>{if(!modal.classList.contains('open'))return;if(e.key==='Escape'){close();return}if(e.key==='Tab'){const f=[...modal.querySelectorAll('button:not([disabled]),input:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')].filter(el=>el.offsetParent!==null);if(!f.length)return;const first=f[0],last=f[f.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}});
 document.querySelectorAll('[data-game]').forEach(b=>b.onclick=()=>launch(b.dataset.game));
