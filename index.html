@@ -69,25 +69,6 @@ body:after{content:"";position:fixed;top:-180px;right:-180px;width:420px;height:
 .terminal-top:after{content:"LIVE PREVIEW";margin-left:auto;color:#78917c;font:9px "DM Mono",monospace;letter-spacing:1px}
 .terminal-code .typing-line{min-height:24px}
 .terminal-code .cursor{display:inline-block;width:6px;height:13px;background:var(--green);vertical-align:middle;animation:caret-blink .8s steps(2,end) infinite}
-.command-trigger{display:inline-flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#0c130e;color:#b9c9bc;font:11px "DM Mono",monospace;cursor:pointer;transition:.2s}
-.command-trigger:hover{border-color:#6dbd7c;color:var(--green);transform:translateY(-1px)}
-.command-trigger kbd{font:10px "DM Mono",monospace;border:1px solid #34473a;border-radius:4px;padding:2px 5px;color:#8fa292}
-.topbar .command-trigger{margin-left:auto;margin-right:20px}
-.command-overlay{position:fixed;inset:0;z-index:40;background:#020604c9;backdrop-filter:blur(12px);display:none;align-items:flex-start;justify-content:center;padding: min(18vh,130px) 18px 20px}
-.command-overlay.open{display:flex;animation:overlay-in .18s ease-out}
-@keyframes overlay-in{from{opacity:0}to{opacity:1}}
-.command-box{width:min(540px,100%);border:1px solid #385541;border-radius:15px;background:#101813;box-shadow:0 28px 100px #000b;overflow:hidden;animation:command-pop .22s cubic-bezier(.2,.8,.2,1)}
-@keyframes command-pop{from{transform:translateY(9px) scale(.985)}to{transform:none}}
-.command-search{display:flex;align-items:center;gap:10px;padding:15px 17px;border-bottom:1px solid var(--line)}
-.command-search span{color:var(--green);font:15px "DM Mono",monospace}
-.command-search input{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--text);font:14px Manrope,sans-serif}
-.command-list{padding:8px;max-height: min(55vh,420px);overflow:auto}
-.command-item{display:flex;width:100%;align-items:center;gap:12px;padding:11px 12px;border:1px solid transparent;border-radius:8px;background:transparent;color:#dce9df;text-align:left;cursor:pointer;transition:.15s}
-.command-item:hover,.command-item:focus-visible{background:#1b2b20;border-color:#365440;outline:0}
-.command-item .cmd-icon{display:grid;place-items:center;width:30px;height:30px;border:1px solid #304735;border-radius:7px;color:var(--green);font:12px "DM Mono",monospace}
-.command-item small{margin-left:auto;color:#809185;font:10px "DM Mono",monospace}
-.command-foot{padding:10px 15px;border-top:1px solid var(--line);color:#78897d;font:10px "DM Mono",monospace;display:flex;justify-content:space-between}
-.no-command{padding:20px;text-align:center;color:var(--muted);font-size:12px}
 @media(max-width:760px){.hero-orbit{width:150px;height:150px;right:0;top:0;opacity:.55}.topbar .command-trigger{margin-left:auto;margin-right:10px}.hero:before{inset:0}}
 @media(max-width:480px){.topbar .command-trigger{font-size:0;gap:0;padding:9px}.topbar .command-trigger kbd{font-size:10px}}
 @media(prefers-reduced-motion:reduce){.hero-orbit,.hero h1:after{animation:none}.command-overlay.open,.command-box{animation:none}}
@@ -120,20 +101,37 @@ body.light .topbar{background:#edf3ede8}
 body.light .hero-card,body.light .soon-card,body.light .contact{background:linear-gradient(145deg,#fff,#e5eee6)}
 body.light .lead,body.light .game p,body.light .project p,body.light .about-grid p,body.light .contact p{color:#536457}
 body.light .project,body.light .arcade-search,body.light .filter-chip{background:#fff;color:#25372a}
-body.light .command-trigger,body.light .theme-toggle{background:#fff;color:#29432e}
-body.light .command-overlay{background:#14201977}
-body.light .command-box{background:#f7fbf7;color:#142019}
-body.light .command-item{color:#203325}
-body.light .command-item:hover,body.light .command-item:focus-visible{background:#e5f0e6}
-body.light .command-search input{color:#152219}
+body.light .theme-toggle{background:#fff;color:#29432e}
 body.light .footer{color:#607064}
 @media(max-width:760px){.arcade-tools{align-items:stretch}.arcade-search{width:100%}.arcade-actions{width:100%}.theme-toggle{margin-left:auto}}
 @media(max-width:480px){.filter-chip,.random-game{font-size:9px;padding:8px}.arcade-actions{gap:5px}}
 
+
+/* Header spacing and arcade expansion */
+.topbar{height:86px;gap:28px;padding:0 22px;margin-top:12px;border:1px solid #ffffff10;border-radius:14px;background:#0b110deF}
+.brand{flex:0 0 auto;font-size:25px}
+.topbar nav{margin-left:auto;gap:clamp(18px,3vw,34px);align-items:center}
+.topbar nav a{padding:10px 0;white-space:nowrap}
+.theme-toggle{margin-left:0;margin-right:0;flex:0 0 36px}
+.menu{flex:0 0 auto}
+.tile-board{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;width:min(320px,100%);padding:8px;border:1px solid var(--line);border-radius:12px;background:#0a100c}
+.tile{display:grid;place-items:center;aspect-ratio:1;border-radius:7px;background:#18251b;color:#d9e9dc;font:700 clamp(16px,4vw,24px) "DM Mono",monospace}
+.tile.v2{background:#29432d}.tile.v4{background:#365b37}.tile.v8{background:#4e7b3e;color:#fff}.tile.v16,.tile.v32{background:#659b4b;color:#fff}.tile.v64,.tile.v128,.tile.v256,.tile.v512,.tile.v1024,.tile.v2048{background:#a4f47b;color:#09120b}
+.lights-board{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;width:min(290px,100%)}
+.lights-board button{aspect-ratio:1;padding:0;background:#1a251d;border:1px solid #334b37;border-radius:8px}
+.lights-board button.on{background:#a4f47b;box-shadow:0 0 16px #a4f47b55;border-color:#c8ffac}
+.typing-quote{max-width:500px;padding:17px;border:1px solid var(--line);border-radius:10px;background:#0a100c;color:#87978b;font:14px/1.9 "DM Mono",monospace}
+.typing-quote .correct{color:#a4f47b}.typing-quote .wrong{color:#ff7c78;text-decoration:underline}.typing-quote .current{border-left:2px solid var(--green)}
+#ty-input{width:min(500px,100%);resize:vertical;border:1px solid var(--line);border-radius:9px;background:#121b15;color:var(--text);padding:12px;font:13px/1.6 "DM Mono",monospace}
+.typing-stats{display:flex;justify-content:center;gap:18px;flex-wrap:wrap;color:var(--green);font:11px "DM Mono",monospace}
+.pong-canvas{width:min(360px,100%);height:auto;border:1px solid var(--line);border-radius:10px;background:#07100a;touch-action:none}
+@media(max-width:760px){.topbar{height:72px;margin-top:8px;padding:0 14px;gap:14px}.topbar nav{margin-left:0;gap:13px}.topbar nav a{font-size:9px}.theme-toggle{margin-left:auto}}
+@media(max-width:480px){.topbar{height:66px;padding:0 12px}.brand{font-size:22px}.topbar nav{gap:10px}.topbar nav a{font-size:8px;letter-spacing:.5px}.theme-toggle{width:32px;height:32px;flex-basis:32px}.menu{padding:7px 9px;font-size:11px}}
+
 </style>
 </head>
 <body>
-<header class="wrap topbar"><a class="brand" href="#home">hza<span>.</span></a><nav id="nav"><a href="#games">ARCADE</a><a href="#projects">COMING SOON</a><a href="#about">ABOUT</a><a href="#contact">CONTACT</a></nav><button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch color theme" title="Switch color theme">◐</button><button class="command-trigger" id="command-open" aria-label="Open command menu">⌘ <kbd>K</kbd></button><button class="menu" id="menu" aria-label="Toggle navigation" aria-expanded="false">Menu</button></header>
+<header class="wrap topbar"><a class="brand" href="#home">hza<span>.</span></a><nav id="nav"><a href="#games">ARCADE</a><a href="#projects">COMING SOON</a><a href="#about">ABOUT</a><a href="#contact">CONTACT</a></nav><button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch color theme" title="Switch color theme">◐</button><button class="menu" id="menu" aria-label="Toggle navigation" aria-expanded="false">Menu</button></header>
 <main>
 <div class="wrap hero" id="home"><canvas id="constellation" aria-hidden="true"></canvas><div class="hero-orbit" aria-hidden="true"><i></i></div><div class="hero-copy"><div class="eyebrow">Independent developer · hzacodes</div><h1>Ideas into<br><em>interactive</em><br>things.</h1><p class="lead">Hey, I’m hza. I build little things for the web — experiments, useful tools, and games worth taking a break for.</p><div class="actions"><a class="btn primary" href="#games">Explore the arcade ↗</a><a class="btn" href="#projects">View projects</a></div></div><div class="hero-card"><div class="terminal-top"><i></i><i></i><i></i></div><div class="terminal-code"><div><span class="dim">const</span> developer = {</div><div>&nbsp;&nbsp;name: <b>'hza'</b>,</div><div>&nbsp;&nbsp;focus: <b>'the web'</b>,</div><div>&nbsp;&nbsp;status: <b>'building'</b>,</div><div>&nbsp;&nbsp;stack: [<b>'HTML'</b>, <b>'CSS'</b>,</div><div>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<b>'JavaScript'</b>]</div><div>};</div></div><div class="status">AVAILABLE FOR NEW IDEAS</div></div></div>
 <section id="games"><div class="wrap"><div class="section-head"><div><div class="eyebrow">Take a break</div><h2>The mini arcade<span style="color:var(--green)">.</span></h2><p>Six quick games. No downloads, just play.</p></div><span class="mono">01 / PLAY</span></div><div class="arcade-tools"><label class="arcade-search"><span>⌕</span><input id="game-search" type="search" placeholder="Find a game..." aria-label="Search games"></label><div class="arcade-actions"><button class="filter-chip active" data-filter="all">All games</button><button class="filter-chip" data-filter="quick">Quick play</button><button class="filter-chip" data-filter="brain">Brain games</button><button class="random-game" id="random-game">Surprise me ↗</button></div></div><div class="games" id="games-grid">
@@ -143,13 +141,16 @@ body.light .footer{color:#607064}
 <article class="game"><div class="symbol">04 / R</div><h3>Reaction Test</h3><p>Wait for green, then test your reaction time.</p><button data-game="reaction">PLAY GAME <span>↗</span></button></article>
 <article class="game"><div class="symbol">05 / ?</div><h3>Number Guesser</h3><p>Find the hidden number using higher-or-lower clues.</p><button data-game="guess">PLAY GAME <span>↗</span></button></article>
 <article class="game"><div class="symbol">06 / !</div><h3>Whack-a-Node</h3><p>Hit as many glowing targets as you can in 20 seconds.</p><button data-game="whack">PLAY GAME <span>↗</span></button></article>
+<article class="game"><div class="symbol">07 / 2048</div><h3>2048</h3><p>Slide numbered tiles, combine matching values, and reach 2048.</p><button data-game="2048">PLAY GAME <span>↗</span></button></article>
+<article class="game"><div class="symbol">08 / GRID</div><h3>Lights Out</h3><p>Switch off every light. Each move changes nearby tiles.</p><button data-game="lights">PLAY GAME <span>↗</span></button></article>
+<article class="game"><div class="symbol">09 / TYPE</div><h3>Typing Sprint</h3><p>Test your typing speed and accuracy against the clock.</p><button data-game="typing">PLAY GAME <span>↗</span></button></article>
+<article class="game"><div class="symbol">10 / PONG</div><h3>Neon Pong</h3><p>A quick arcade rally. Move your paddle and beat the CPU.</p><button data-game="pong">PLAY GAME <span>↗</span></button></article>
 </div></div></section>
 <section id="projects"><div class="wrap"><div class="section-head"><div><div class="eyebrow">Under construction</div><h2>More coming soon<span style="color:var(--green)">.</span></h2><p>I'm working on a few things. This space will be updated when they're ready.</p></div><span class="mono">02 / SOON</span></div><div class="soon-card"><div class="soon-mark">↗</div><div><div class="tag">WORK IN PROGRESS</div><h3>Something is in the works.</h3><p>New projects and experiments will show up here soon. Check back later.</p></div><span class="soon-status"><i></i> IN PROGRESS</span></div></div></section>
 <section id="about"><div class="wrap"><div class="section-head"><div><div class="eyebrow">A little about me</div><h2>Curious by default<span style="color:var(--green)">.</span></h2></div><span class="mono">03 / INFO</span></div><div class="about-grid"><div><p>I'm a high school senior with a strong interest in engineering and technology. I enjoy learning how things work, exploring new ideas, and building things on the web. I'm always curious about what's possible and what I can create next.</p><p>Outside of building, you can find me on Instagram.</p><div class="social-links"><a class="instagram-link" href="https://www.instagram.com/hzacodes/" target="_blank" rel="noopener noreferrer">Instagram · @hzacodes ↗</a><a class="instagram-link" href="https://www.tiktok.com/@hzacodes" target="_blank" rel="noopener noreferrer">TikTok · @hzacodes ↗</a></div></div><div><div class="mono">TOOLS I LIKE WORKING WITH</div><div class="stack"><span>HTML5</span><span>CSS</span><span>JavaScript</span><span>Canvas</span><span>Tailwind</span><span>GitHub Pages</span></div></div></div></div></section>
 <section id="contact"><div class="wrap"><div class="contact"><div><div class="eyebrow">Say hello</div><h2>Have an idea?</h2><p>Find me on GitHub or check out what I’m building.</p></div><a class="btn primary" href="https://github.com/hzacodes" target="_blank" rel="noopener noreferrer">GitHub profile ↗</a></div></div></section>
 </main>
 <footer class="wrap footer"><span>© <span id="year"></span> HZACODES</span><span>MADE ON THE INTERNET · <a href="#home">BACK TO TOP ↑</a></span></footer>
-<div class="command-overlay" id="command-overlay" role="dialog" aria-modal="true" aria-label="Site command menu"><div class="command-box"><div class="command-search"><span>⌘</span><input id="command-input" type="text" placeholder="Jump to a section or launch a game..." autocomplete="off"></div><div class="command-list" id="command-list"></div><div class="command-foot"><span>↑ ↓ NAVIGATE · ENTER SELECT</span><span>ESC CLOSE</span></div></div></div>
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><div class="modal-box"><div class="modal-head"><h2 id="modal-title">Game</h2><button class="close" id="close" aria-label="Close game">✕</button></div><div class="play-area" id="play-area"></div></div></div>
 <script>
 const $=s=>document.querySelector(s), modal=$('#modal'), area=$('#play-area');let cleanup=()=>{};
@@ -168,6 +169,10 @@ if(type==='memory')memory();
 if(type==='reaction')reaction();
 if(type==='guess')guess();
 if(type==='whack')whack();
+if(type==='2048')game2048();
+if(type==='lights')lights();
+if(type==='typing')typing();
+if(type==='pong')pong();
 }
 function snake(){
 show('Snake', '<div class="mono">USE ARROW KEYS OR THE BUTTONS</div><div class="game-status" id="s-score">Score: 0</div><canvas class="snake" id="s-canvas" width="300" height="300"></canvas><div class="controls"><button data-dir="up">↑</button><button data-dir="left">←</button><button data-dir="down">↓</button><button data-dir="right">→</button><button id="s-reset">Restart</button></div>');
@@ -220,37 +225,6 @@ if('IntersectionObserver' in window){const navObserver=new IntersectionObserver(
  if('ResizeObserver'in window)new ResizeObserver(resize).observe(hero);else addEventListener('resize',resize);
  resize();if(reduced)cancelAnimationFrame(raf);
 })();
-/* Keyboard-accessible command palette */
-(()=>{
- const overlay=document.getElementById('command-overlay'),input=document.getElementById('command-input'),list=document.getElementById('command-list'),openBtn=document.getElementById('command-open');
- if(!overlay||!input||!list)return;
- const items=[
-  {icon:'01',name:'Go to home',hint:'SECTION',run:()=>location.hash='home'},
-  {icon:'02',name:'Explore the arcade',hint:'SECTION',run:()=>location.hash='games'},
-  {icon:'03',name:'Coming soon',hint:'SECTION',run:()=>location.hash='projects'},
-  {icon:'04',name:'About me',hint:'SECTION',run:()=>location.hash='about'},
-  {icon:'05',name:'Contact',hint:'SECTION',run:()=>location.hash='contact'},
-  {icon:'S',name:'Play Snake',hint:'GAME',run:()=>launch('snake')},
-  {icon:'X',name:'Play Tic-Tac-Toe',hint:'GAME',run:()=>launch('ttt')},
-  {icon:'M',name:'Play Memory Match',hint:'GAME',run:()=>launch('memory')},
-  {icon:'R',name:'Play Reaction Test',hint:'GAME',run:()=>launch('reaction')},
-  {icon:'?',name:'Play Number Guesser',hint:'GAME',run:()=>launch('guess')},
-  {icon:'!',name:'Play Whack-a-Node',hint:'GAME',run:()=>launch('whack')},
-  {icon:'GH',name:'Open GitHub profile',hint:'EXTERNAL',run:()=>window.open('https://github.com/hzacodes','_blank','noopener')},
-  {icon:'TT',name:'Open TikTok',hint:'EXTERNAL',run:()=>window.open('https://www.tiktok.com/@hzacodes','_blank','noopener')}
- ];
- let filtered=items,selected=0;
- function render(){const q=input.value.trim().toLowerCase();filtered=items.filter(x=>(x.name+' '+x.hint).toLowerCase().includes(q));selected=0;list.innerHTML='';if(!filtered.length){list.innerHTML='<div class="no-command">No matching commands.</div>';return}filtered.forEach((item,i)=>{const b=document.createElement('button');b.className='command-item';b.type='button';b.innerHTML='<span class="cmd-icon"></span><span></span><small></small>';b.children[0].textContent=item.icon;b.children[1].textContent=item.name;b.children[2].textContent=item.hint;b.onclick=()=>choose(i);b.onmouseenter=()=>{selected=i;highlight()};list.appendChild(b)});highlight()}
- function highlight(){[...list.querySelectorAll('button')].forEach((b,i)=>{b.style.background=i===selected?'#1b2b20':'';b.style.borderColor=i===selected?'#365440':'transparent'})}
- function choose(i){const item=filtered[i];if(!item)return;hide();item.run()}
- function show(){overlay.classList.add('open');input.value='';render();setTimeout(()=>input.focus(),20)}
- function hide(){overlay.classList.remove('open');openBtn.focus()}
- openBtn.addEventListener('click',show);overlay.addEventListener('click',e=>{if(e.target===overlay)hide()});input.addEventListener('input',render);
- input.addEventListener('keydown',e=>{if(e.key==='ArrowDown'){e.preventDefault();selected=Math.min(selected+1,filtered.length-1);highlight()}else if(e.key==='ArrowUp'){e.preventDefault();selected=Math.max(0,selected-1);highlight()}else if(e.key==='Enter'){e.preventDefault();choose(selected)}else if(e.key==='Escape'){e.preventDefault();hide()}});
- document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();overlay.classList.contains('open')?hide():show()}});
-})();
-
-
 /* Theme preference */
 (()=>{
  const btn=document.getElementById('theme-toggle');if(!btn)return;
@@ -264,7 +238,7 @@ if('IntersectionObserver' in window){const navObserver=new IntersectionObserver(
  const grid=document.getElementById('games-grid'),search=document.getElementById('game-search'),chips=[...document.querySelectorAll('[data-filter]')],random=document.getElementById('random-game');
  if(!grid||!search)return;
  const cards=[...grid.querySelectorAll('.game')];let category='all',empty=null;
- const categories={snake:'quick',ttt:'brain',memory:'brain',reaction:'quick',guess:'brain',whack:'quick'};
+ const categories={snake:'quick',ttt:'brain',memory:'brain',reaction:'quick',guess:'brain',whack:'quick','2048':'brain',lights:'brain',typing:'quick',pong:'quick'};
  function filter(){const q=search.value.trim().toLowerCase();let count=0;cards.forEach(card=>{const type=categories[card.querySelector('[data-game]').dataset.game],matchText=card.innerText.toLowerCase().includes(q),matchCategory=category==='all'||type===category,visible=matchText&&matchCategory;card.hidden=!visible;if(visible)count++});if(!count){if(!empty){empty=document.createElement('div');empty.className='empty-games';empty.textContent='No games match that search. Try another name.';grid.append(empty)}}else if(empty){empty.remove();empty=null}}
  search.addEventListener('input',filter);
  chips.forEach(chip=>chip.addEventListener('click',()=>{category=chip.dataset.filter;chips.forEach(c=>c.classList.toggle('active',c===chip));filter()}));
@@ -276,6 +250,34 @@ if('IntersectionObserver' in window){const navObserver=new IntersectionObserver(
  window.hzaToast=message=>{toast.textContent=message;toast.classList.add('show');clearTimeout(window.__hzaToastTimer);window.__hzaToastTimer=setTimeout(()=>toast.classList.remove('show'),1900)};
 })();
 
+
+function game2048(){
+show('2048','<div class="game-status" id="v-score">Score: 0 · Best: 0</div><div id="v-board" class="tile-board" aria-label="2048 game board"></div><div class="controls"><button id="v-new">New game</button><span class="note">Arrow keys or swipe</span></div>');
+let grid,score=0,best=0,over=false;try{best=+(localStorage.getItem('hza-2048-best')||0)}catch(e){}
+const board=$('#v-board');
+function spawn(){let empty=[];grid.forEach((v,i)=>{if(!v)empty.push(i)});if(empty.length){let i=empty[Math.floor(Math.random()*empty.length)];grid[i]=Math.random()<.9?2:4}}
+function render(){board.innerHTML='';grid.forEach(v=>{let c=document.createElement('div');c.className='tile '+(v?'v'+Math.min(v,2048):'');c.textContent=v||'';board.append(c)});$('#v-score').textContent='Score: '+score+' · Best: '+best}
+function reset(){grid=Array(16).fill(0);score=0;over=false;spawn();spawn();render()}
+function move(dir){if(over)return;let old=grid.join(',');for(let n=0;n<4;n++){let ids=Array.from({length:4},(_,i)=>dir==='left'?n*4+i:dir==='right'?n*4+3-i:dir==='up'?i*4+n:(3-i)*4+n);let vals=ids.map(i=>grid[i]).filter(Boolean),out=[];for(let i=0;i<vals.length;i++){if(vals[i]===vals[i+1]){out.push(vals[i]*2);score+=vals[i]*2;i++}else out.push(vals[i])}while(out.length<4)out.push(0);ids.forEach((id,i)=>grid[id]=out[i])}if(old!==grid.join(',')){spawn();best=Math.max(best,score);try{localStorage.setItem('hza-2048-best',best)}catch(e){}render()}if(!grid.some(v=>!v)){let possible=false;for(let i=0;i<16;i++){if(i%4<3&&grid[i]===grid[i+1]||i<12&&grid[i]===grid[i+4])possible=true}if(!possible){over=true;$('#v-score').textContent+=' · Game over'}}}
+function key(e){let d={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down'}[e.key];if(d){e.preventDefault();move(d)}}document.addEventListener('keydown',key);let sx=0,sy=0;board.ontouchstart=e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY};board.ontouchend=e=>{let dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.max(Math.abs(dx),Math.abs(dy))>25)move(Math.abs(dx)>Math.abs(dy)?dx>0?'right':'left':dy>0?'down':'up')};$('#v-new').onclick=reset;reset();cleanup=()=>document.removeEventListener('keydown',key)
+}
+function lights(){
+show('Lights Out','<div class="game-status" id="l-status">Switch off all the lights.</div><div id="l-board" class="lights-board"></div><div class="controls"><button id="l-reset">New puzzle</button><span class="note">Tap a tile to toggle its neighbors.</span></div>');
+const board=$('#l-board');let cells=[],moves=0;function flip(i){[i,i-5,i+5,i-1,i+1].forEach(j=>{if(j<0||j>=25||Math.abs(j%5-i%5)>1)return;cells[j]=!cells[j]})}function render(){board.innerHTML='';cells.forEach((on,i)=>{let b=document.createElement('button');b.className=on?'on':'';b.setAttribute('aria-label','Light '+(i+1)+(on?' on':' off'));b.onclick=()=>{flip(i);moves++;render();let left=cells.filter(Boolean).length;$('#l-status').textContent=left?'Moves: '+moves+' · '+left+' lights remaining':'Solved in '+moves+' moves!'};board.append(b)})}function reset(){cells=Array(25).fill(false);for(let i=0;i<14;i++)flip(Math.floor(Math.random()*25));moves=0;$('#l-status').textContent='Switch off all the lights.';render()}$('#l-reset').onclick=reset;reset()
+}
+function typing(){
+const quotes=['Small ideas can become useful things when you keep building.','Great software starts with curiosity and a willingness to experiment.','Make something simple, improve it, and then make it better.','The best way to learn is to build, test, and try again.'];let phrase=quotes[Math.floor(Math.random()*quotes.length)],started=0,done=false;
+show('Typing Sprint','<div class="game-status" id="ty-status">60 seconds · Type the passage below</div><div class="typing-quote" id="ty-quote"></div><textarea id="ty-input" rows="3" placeholder="Start typing here..." spellcheck="false"></textarea><div class="typing-stats"><span id="ty-wpm">0 WPM</span><span id="ty-acc">100% accuracy</span><span id="ty-time">60s</span></div><button id="ty-again">New passage</button>');
+const quote=$('#ty-quote'),input=$('#ty-input');quote.textContent=phrase;let timer=null,remaining=60;
+function update(){let v=input.value,correct=0;for(let i=0;i<v.length;i++)if(v[i]===phrase[i])correct++;let elapsed=started?(Date.now()-started)/60000:0;$('#ty-wpm').textContent=Math.round((correct/5)/(elapsed||1))+' WPM';$('#ty-acc').textContent=Math.round(correct/Math.max(1,v.length)*100)+'% accuracy';quote.innerHTML='';for(let i=0;i<phrase.length;i++){let s=document.createElement('span');s.textContent=phrase[i];if(i<v.length)s.className=v[i]===phrase[i]?'correct':'wrong';if(i===v.length)s.classList.add('current');quote.append(s)}if(v===phrase){finish('Passage completed!')}}
+function finish(msg){if(done)return;done=true;clearInterval(timer);input.disabled=true;$('#ty-status').textContent=msg}
+input.addEventListener('input',()=>{if(!started){started=Date.now();timer=setInterval(()=>{remaining--;$('#ty-time').textContent=remaining+'s';if(remaining<=0)finish('Time is up!')},1000)}update()});
+function reset(){clearInterval(timer);phrase=quotes[Math.floor(Math.random()*quotes.length)];started=0;remaining=60;done=false;input.disabled=false;input.value='';$('#ty-status').textContent='60 seconds · Type the passage below';$('#ty-time').textContent='60s';update();input.focus()}$('#ty-again').onclick=reset;update();cleanup=()=>clearInterval(timer)
+}
+function pong(){
+show('Neon Pong','<div class="game-status" id="p-status">You 0 — 0 CPU</div><canvas id="p-canvas" width="360" height="240" class="pong-canvas"></canvas><div class="controls"><button id="p-start">Start / restart</button><span class="note">Move with ↑ ↓ or W / S</span></div>');
+const c=$('#p-canvas'),ctx=c.getContext('2d');let y=100,cy=100,bx=180,by=120,vx=3,vy=2,player=0,cpu=0,raf=0,running=false;function draw(){ctx.fillStyle='#07100a';ctx.fillRect(0,0,360,240);ctx.setLineDash([5,7]);ctx.strokeStyle='#31533a';ctx.beginPath();ctx.moveTo(180,0);ctx.lineTo(180,240);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#a4f47b';ctx.fillRect(12,y,7,42);ctx.fillRect(341,cy,7,42);ctx.beginPath();ctx.arc(bx,by,6,0,7);ctx.fill();ctx.fillStyle='#78917c';ctx.font='18px monospace';ctx.fillText(player+'   '+cpu,150,22)}function step(){if(!running)return;bx+=vx;by+=vy;if(by<5||by>235)vy*=-1;cy+=((by-21)-cy)*.055;cy=Math.max(0,Math.min(198,cy));if(bx<23&&bx>14&&by>y-4&&by<y+46){vx=Math.abs(vx)*1.04;vy+=(by-(y+21))*.08}if(bx>337&&by>cy-4&&by<cy+46){vx=-Math.abs(vx)*1.04;vy+=(by-(cy+21))*.08}if(bx<0){cpu++;resetBall()}if(bx>360){player++;resetBall()}if(player>=5||cpu>=5){running=false;$('#p-status').textContent=player>=5?'You win!':'CPU wins!'}else $('#p-status').textContent='You '+player+' — '+cpu+' CPU';draw();if(running)raf=requestAnimationFrame(step)}function resetBall(){bx=180;by=120;vx=(Math.random()>.5?1:-1)*3;vy=(Math.random()-.5)*4}function key(e){if(['ArrowUp','ArrowDown','w','s','W','S'].includes(e.key)){e.preventDefault();y=Math.max(0,Math.min(198,y+(e.key==='ArrowUp'||e.key.toLowerCase()==='w'?-22:22)));draw()}}document.addEventListener('keydown',key);$('#p-start').onclick=()=>{cancelAnimationFrame(raf);player=cpu=0;y=cy=100;resetBall();running=true;step()};draw();cleanup=()=>{running=false;cancelAnimationFrame(raf);document.removeEventListener('keydown',key)}
+}
 </script>
 </body>
 </html>
