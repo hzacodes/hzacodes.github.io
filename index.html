@@ -900,7 +900,7 @@ function turboCircuit(){
   const nearGridX=Math.abs(player.position.x-Math.round(player.position.x/50)*50)<7;
   const nearGridZ=Math.abs(player.position.z-Math.round(player.position.z/50)*50)<7;
   const onRoad=onCircuit||nearGridX||nearGridZ;
-  const grip=onRoad?(hand?.58:.98):.48;
+  const grip=onRoad?(hand ? 0.58 : 0.98):0.48;
   const maxSpeed=onRoad?285:105;
   const engine=throttle?(onRoad?118:62):0;
   const drag=onRoad?(.48+speed*.012):(2.5+speed*.035);
