@@ -1448,6 +1448,68 @@ body.light .empty-games{background:#fff;color:#182533;border-color:#cbd5df}
 #modal.game-fullscreen .play-area>*:not(.arcade-world){max-width:min(100%,1100px)}
 #modal.game-fullscreen .play-area .arcade-canvas,#modal.game-fullscreen .play-area .snake{max-height:65vh;max-width:min(80vw,680px)}
 @media(max-width:700px){#modal.game-fullscreen .modal-head{flex-basis:44px}#modal.game-fullscreen .play-area{height:calc(100% - 44px);padding:8px}#modal.game-fullscreen .nr-world-game .nr-hud{gap:7px;padding:8px}#modal.game-fullscreen .nr-world-game .nr-brand{font-size:10px}#modal.game-fullscreen .nr-world-game .nr-missions{grid-template-columns:1fr;max-height:34vh;overflow:auto}#modal.game-fullscreen .nr-world-game .nr-overlay{padding:16px}#modal.game-fullscreen .nr-world-game .nr-overlay h2{font-size:42px}#modal.game-fullscreen .nr-world-game .nr-bottom{flex-wrap:wrap;justify-content:center}#modal.game-fullscreen .nr-world-game .nr-tip{display:none}#modal.game-fullscreen .nr-world-game .nr-controls{width:100%;justify-content:center}#modal.game-fullscreen .nr-world-game .nr-controls button{flex:1;max-width:110px}}
+
+/* HZA motion pass: one consistent motion system, restrained lighting and tactile feedback */
+:root{--hza-motion-ease:cubic-bezier(.2,.75,.2,1);--hza-glow-x:50%;--hza-glow-y:50%}
+#games-grid .game{--tilt-x:0deg;--tilt-y:0deg;--lift:0px;transform:perspective(1000px) rotateX(var(--tilt-y)) rotateY(var(--tilt-x)) translateY(var(--lift))!important;transform-origin:center;transition:transform .18s var(--hza-motion-ease),border-color .25s,box-shadow .25s!important;will-change:transform}
+#games-grid .game:hover{--lift:-5px;box-shadow:0 20px 48px #0005,0 0 30px #68e99719!important}
+#games-grid .game:focus-within{border-color:var(--green)!important;box-shadow:0 0 0 2px color-mix(in srgb,var(--green) 25%,transparent),0 15px 38px #0003!important}
+#games-grid .tile-art{background:radial-gradient(ellipse at var(--hza-glow-x) var(--hza-glow-y),var(--tile-glow),transparent 58%),linear-gradient(145deg,var(--tile-a),#080e13 85%)!important;transition:filter .3s}
+#games-grid .game:hover .tile-art{filter:saturate(1.2) brightness(1.08)}
+#games-grid .tile-art:before{animation:hza-art-glow 7s ease-in-out infinite alternate;transform-origin:center}
+#games-grid .tile-art:after{background:linear-gradient(115deg,transparent 20%,#ffffff10 48%,transparent 72%),repeating-linear-gradient(135deg,transparent 0 17px,#ffffff07 18px 19px);background-size:220% 100%,auto;animation:hza-art-sheen 9s linear infinite}
+@keyframes hza-art-sheen{to{background-position:-220% 0,0 0}}
+#games-grid .tile-icon{animation:hza-icon-float 4.2s ease-in-out infinite;will-change:transform}
+#games-grid .game:nth-child(3n) .tile-icon{animation-delay:-1.4s}#games-grid .game:nth-child(3n + 2) .tile-icon{animation-delay:-2.8s}
+@keyframes hza-icon-float{0%,100%{translate:0 0}50%{translate:0 -5px}}
+#games-grid .game-info [data-game],.arcade-actions button,.profile-actions button,.featured-card,.nr-controls button,.nr-start,.nr-pause{position:relative;overflow:hidden;isolation:isolate}
+#games-grid .game-info [data-game]:active,.arcade-actions button:active,.profile-actions button:active,.featured-card:active,.nr-controls button:active,.nr-start:active,.nr-pause:active{transform:scale(.975)!important;filter:brightness(1.15)}
+#games-grid .game-info [data-game]:after,.arcade-actions button:after,.profile-actions button:after,.nr-controls button:after,.nr-start:after,.nr-pause:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 25%,#ffffff20 50%,transparent 75%);transform:translateX(-130%);transition:transform .5s var(--hza-motion-ease)}
+#games-grid .game-info [data-game]:hover:after,.arcade-actions button:hover:after,.profile-actions button:hover:after,.nr-controls button:hover:after,.nr-start:hover:after,.nr-pause:hover:after{transform:translateX(130%)}
+#modal.game-fullscreen .modal-box{animation:hza-fullscreen-in .32s var(--hza-motion-ease) both}
+@keyframes hza-fullscreen-in{from{opacity:.65;transform:scale(.985)}to{opacity:1;transform:scale(1)}}
+#modal.game-fullscreen .nr-world-game .nr-hud{background:linear-gradient(90deg,#071018eF,#101d25d9,#071018eF);box-shadow:0 8px 30px #0003}
+#modal.game-fullscreen .nr-world-game .nr-stat strong{text-shadow:0 0 18px #8ce7a288;transition:color .2s,text-shadow .2s}
+#modal.game-fullscreen .nr-world-game .nr-speedbar i{transition:width .12s linear}
+#modal.game-fullscreen .nr-world-game .nr-toast{animation:hza-toast-pop .22s var(--hza-motion-ease) both}
+@keyframes hza-toast-pop{from{opacity:0;transform:translate(-50%,10px) scale(.96)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
+#modal.game-fullscreen .nr-world-game .nr-controls button{box-shadow:0 5px 0 #0005,inset 0 1px #ffffff1b;transition:transform .12s,filter .15s,box-shadow .15s}
+#modal.game-fullscreen .nr-world-game .nr-controls button:active{transform:translateY(3px);box-shadow:0 1px 0 #0005}
+#modal.game-fullscreen .nr-world-game .nr-minimap{filter:drop-shadow(0 6px 18px #0009)}
+#modal.game-fullscreen .play-area{overscroll-behavior:contain;scrollbar-width:thin}
+button,a,[role=button]{touch-action:manipulation}
+button:focus-visible,a:focus-visible,[role=button]:focus-visible{outline:2px solid var(--green)!important;outline-offset:3px!important}
+@media(hover:none){#games-grid .game{--tilt-x:0deg!important;--tilt-y:0deg!important;--lift:0px!important}#games-grid .game:hover{transform:none!important}}
+@media(prefers-reduced-motion:reduce){#games-grid .tile-icon,#games-grid .tile-art:before,#games-grid .tile-art:after{animation:none!important}#games-grid .game{transition:none!important;transform:none!important}#modal.game-fullscreen .modal-box{animation:none!important}}
 </style>
+
+<script>
+/* HZA unified interaction polish: RAF-throttled pointer lighting and consistent card tilt. */
+(()=>{
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const fine=matchMedia('(hover:hover) and (pointer:fine)').matches;
+ const cards=[...document.querySelectorAll('#games-grid .game')];
+ if(fine&&!reduce){
+  cards.forEach(card=>{
+   let frame=0,lastEvent=null;
+   const paint=()=>{
+    frame=0;if(!lastEvent)return;
+    const r=card.getBoundingClientRect(),x=Math.max(0,Math.min(1,(lastEvent.clientX-r.left)/r.width)),y=Math.max(0,Math.min(1,(lastEvent.clientY-r.top)/r.height));
+    card.style.setProperty('--tilt-x',((x-.5)*5.5).toFixed(2)+'deg');
+    card.style.setProperty('--tilt-y',((.5-y)*4.5).toFixed(2)+'deg');
+    card.querySelector('.tile-art')?.style.setProperty('--hza-glow-x',(x*100).toFixed(1)+'%');
+    card.querySelector('.tile-art')?.style.setProperty('--hza-glow-y',(y*100).toFixed(1)+'%');
+   };
+   card.addEventListener('pointermove',e=>{lastEvent=e;if(!frame)frame=requestAnimationFrame(paint)},{passive:true});
+   card.addEventListener('pointerleave',()=>{lastEvent=null;if(frame)cancelAnimationFrame(frame);frame=0;card.style.setProperty('--tilt-x','0deg');card.style.setProperty('--tilt-y','0deg');const art=card.querySelector('.tile-art');if(art){art.style.setProperty('--hza-glow-x','50%');art.style.setProperty('--hza-glow-y','50%')}},{passive:true});
+  });
+ }
+ // Make interactive surfaces announce their state to keyboard and assistive users.
+ document.querySelectorAll('#games-grid button[data-game]').forEach(b=>{if(!b.getAttribute('aria-label')){const name=b.closest('.game')?.querySelector('h3')?.textContent;if(name)b.setAttribute('aria-label','Play '+name)}});
+ document.querySelectorAll('.filter-chip').forEach(b=>{if(!b.hasAttribute('aria-pressed'))b.setAttribute('aria-pressed',String(b.classList.contains('active')))});
+ // Pause decorative page motion when the tab is hidden to keep input and gameplay responsive.
+ document.addEventListener('visibilitychange',()=>{document.documentElement.classList.toggle('hza-tab-hidden',document.hidden)});
+})();
+</script>
 </body>
 </html>
