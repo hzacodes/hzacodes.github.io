@@ -1129,3 +1129,20 @@ button,a{ -webkit-tap-highlight-color:transparent}button:focus-visible,a:focus-v
  if(!reduce&&matchMedia('(pointer:fine)').matches){cards.forEach(card=>{card.addEventListener('pointermove',e=>{if(innerWidth<700)return;const r=card.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;card.style.transform='perspective(850px) rotateX('+((.5-y)*5)+'deg) rotateY('+((x-.5)*6)+'deg) translateY(-4px)';card.style.setProperty('--mx',x*100+'%');card.style.setProperty('--my',y*100+'%')});card.addEventListener('pointerleave',()=>{card.style.transform='';});});}
 })();
 </script>
+
+<script>
+/* HZA arcade launch safety net: keep game launches bound after card redesigns. */
+(()=>{
+ const launchers={snake,ttt,memory,reaction,guess,whack,'2048':game2048,lights,typing,pong,mines,simon,breakout,connect:connectFour,maze:mazeRunner,orbit:orbitDrift,race:turboCircuit,colors:colorSwitch,stack:stackTower};
+ const grid=document.getElementById('games-grid');
+ if(!grid)return;
+ grid.addEventListener('click',event=>{
+  const button=event.target.closest('button[data-game]');
+  if(!button||!grid.contains(button))return;
+  const launch=launchers[button.dataset.game];
+  if(typeof launch!=='function'){console.error('Missing HZA game launcher:',button.dataset.game);return;}
+  event.preventDefault();
+  try{launch()}catch(error){console.error('HZA game failed to launch:',button.dataset.game,error);const modal=document.getElementById('modal'),title=document.getElementById('modal-title'),area=document.getElementById('play-area');title.textContent='Game unavailable';area.innerHTML='<p style="color:#d6e5d8;text-align:center">This game hit an error while opening. Please refresh the page and try again.</p>';modal.classList.add('open');document.body.classList.add('modal-active');}
+ });
+})();
+</script>
