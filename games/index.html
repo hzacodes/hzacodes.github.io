@@ -507,6 +507,22 @@ footer{border-top:1px solid #8de9aa20}
 .snake3d-pad{display:none;justify-content:center;padding:8px}.snake3d-pad>div{display:flex;gap:8px}.snake3d-pad button{width:48px;height:42px;font-size:15px;touch-action:none}
 @media(max-width:650px){.snake3d-view{height:53vh;min-height:300px}.snake3d-pad{display:flex}.snake3d-bottom span:last-child{display:none}.snake3d-actions button{padding:8px 9px}}
 </style>
+<style id="hza-scrollbar-theme">
+:root{--hza-scroll-thumb:#397e58;--hza-scroll-thumb-hover:#8ce7a2;--hza-scroll-track:#08110c}
+body.light{--hza-scroll-thumb:#8bb99a;--hza-scroll-thumb-hover:#237b49;--hza-scroll-track:#e8f0e9}
+html{scrollbar-gutter:stable;scrollbar-width:auto}
+::-webkit-scrollbar{width:12px;height:12px}
+::-webkit-scrollbar-track{background:var(--hza-scroll-track);border-left:1px solid #ffffff08}
+::-webkit-scrollbar-thumb{min-height:42px;border:3px solid transparent;border-radius:20px;background:linear-gradient(180deg,#a4f47b,#45b978 52%,#26754d) padding-box;box-shadow:inset 0 0 0 1px #ffffff24}
+::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,#d1ffb0,#75e49b 55%,#39a66a) padding-box;border-width:2px}
+::-webkit-scrollbar-thumb:active{background:linear-gradient(180deg,#e0ffc8,#8ce7a2) padding-box}
+::-webkit-scrollbar-corner{background:var(--hza-scroll-track)}
+body.light ::-webkit-scrollbar-track{background:var(--hza-scroll-track)}
+body.light ::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#4aa76d,#237b49) padding-box}
+body.light ::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,#75c991,#17663b) padding-box}
+@supports not selector(::-webkit-scrollbar){html{scrollbar-width:thin;scrollbar-color:var(--hza-scroll-thumb) var(--hza-scroll-track)}}
+@media(forced-colors:active){html{scrollbar-color:auto}::-webkit-scrollbar-thumb{background:CanvasText;border:2px solid Canvas}}
+</style>
 </head>
 <body>
 <a class="skip-link" href="#main-content">Skip to games</a>
@@ -1134,7 +1150,7 @@ document.addEventListener('keydown',key);document.addEventListener('keyup',up);c
  document.querySelectorAll('[data-feature-game]').forEach(btn=>btn.addEventListener('click',()=>launch(btn.dataset.featureGame)));
  const extra=document.querySelector('.arcade-toolbar-extra');
  if(extra){
-  if(!document.getElementById('motion-toggle')){const b=document.createElement('button');b.id='motion-toggle';b.type='button';b.textContent='REDUCED MOTION';b.setAttribute('aria-pressed',localStorage.getItem('hza-reduced-motion')==='1'?'true':'false');extra.append(b);if(b.getAttribute('aria-pressed')==='true')document.body.classList.add('arcade-lite-motion');b.addEventListener('click',()=>{const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',String(on));document.body.classList.toggle('arcade-lite-motion',on);try{localStorage.setItem('hza-reduced-motion',on?'1':'0')}catch(e){}})}
+  if(!document.getElementById('motion-toggle')){const b=document.createElement('button');b.id='motion-toggle';b.type='button';b.textContent='REDUCED MOTION';let savedMotion='0';try{savedMotion=localStorage.getItem('hza-reduced-motion')||'0'}catch(e){}b.setAttribute('aria-pressed',savedMotion==='1'?'true':'false');extra.append(b);if(b.getAttribute('aria-pressed')==='true')document.body.classList.add('arcade-lite-motion');b.addEventListener('click',()=>{const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',String(on));document.body.classList.toggle('arcade-lite-motion',on);try{localStorage.setItem('hza-reduced-motion',on?'1':'0')}catch(e){}})}
   const status=document.createElement('span');status.className='gamepad-status';status.id='gamepad-status';status.textContent='CONTROLLER: NOT CONNECTED';extra.append(status);
  }
  const status=document.getElementById('gamepad-status');
@@ -1143,10 +1159,15 @@ document.addEventListener('keydown',key);document.addEventListener('keyup',up);c
  const keyMap=['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space'];let held=new Set(),raf=0;
  function poll(){const modal=document.getElementById('modal');const active=modal?.classList.contains('open');let pad=null;try{pad=[...navigator.getGamepads()].find(p=>p&&p.connected)}catch(e){}
   const next=new Set();if(active&&pad){const axis=pad.axes||[];const buttons=pad.buttons||[];if((axis[0]||0)<-.35||buttons[14]?.pressed)next.add('ArrowLeft');if((axis[0]||0)>.35||buttons[15]?.pressed)next.add('ArrowRight');if((axis[1]||0)<-.35||buttons[12]?.pressed)next.add('ArrowUp');if((axis[1]||0)>.35||buttons[13]?.pressed)next.add('ArrowDown');if(buttons[0]?.pressed)next.add('Space');}
+  if(document.hidden){next.clear()}
   for(const k of next)if(!held.has(k))document.dispatchEvent(new KeyboardEvent('keydown',{key:k,code:k==='Space'?'Space':k,bubbles:true}));
-  for(const k of held)if(!next.has(k))document.dispatchEvent(new KeyboardEvent('keyup',{key:k,code:k==='Space'?'Space':k,bubbles:true}));held=next;raf=requestAnimationFrame(poll);
+  for(const k of held)if(!next.has(k))document.dispatchEvent(new KeyboardEvent('keyup',{key:k,code:k==='Space'?'Space':k,bubbles:true}));held=next;
+  if(!document.hidden)raf=requestAnimationFrame(poll);
  }
- if('getGamepads' in navigator)poll();
+ function startPoll(){if(!raf&&!document.hidden&&'getGamepads' in navigator)raf=requestAnimationFrame(poll)}
+ function stopPoll(){if(raf)cancelAnimationFrame(raf);raf=0;for(const k of held)document.dispatchEvent(new KeyboardEvent('keyup',{key:k,code:k==='Space'?'Space':k,bubbles:true}));held.clear()}
+ document.addEventListener('visibilitychange',()=>document.hidden?stopPoll():startPoll());
+ startPoll();
  const close=document.getElementById('close');close?.addEventListener('click',()=>{for(const k of held)document.dispatchEvent(new KeyboardEvent('keyup',{key:k,bubbles:true}));held.clear()});
 })();
 </script>
@@ -1304,17 +1325,15 @@ button,a{ -webkit-tap-highlight-color:transparent}button:focus-visible,a:focus-v
 <script>
 (()=>{
  const root=document.documentElement,reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
- const bar=document.createElement('div');bar.className='hza-progress';document.body.appendChild(bar);
+ 
  const glow=document.createElement('div');glow.className='hza-cursor-glow';document.body.appendChild(glow);
  let queued=false;
- const update=()=>{const max=document.documentElement.scrollHeight-innerHeight;bar.style.transform='scaleX('+(max>0?scrollY/max:0)+')';queued=false};
- addEventListener('scroll',()=>{if(!queued){requestAnimationFrame(update);queued=true}},{passive:true});update();
+ 
  if(!reduce&&matchMedia('(pointer:fine)').matches){addEventListener('pointermove',e=>{root.style.setProperty('--hza-pointer-x',e.clientX+'px');root.style.setProperty('--hza-pointer-y',e.clientY+'px')},{passive:true});}
  const revealTargets=[...document.querySelectorAll('section,.section-head,.hero-card,.contact,.footer')];
  revealTargets.forEach((el,i)=>{if(el.closest('.game-modal,.arcade-modal'))return;el.classList.add('hza-reveal');el.style.transitionDelay=(i%4)*65+'ms'});
  if('IntersectionObserver'in window){const io=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('hza-visible');io.unobserve(e.target)}}),{threshold:.08,rootMargin:'0px 0px -35px 0px'});revealTargets.forEach(el=>io.observe(el))}else revealTargets.forEach(el=>el.classList.add('hza-visible'));
- const cards=document.querySelectorAll('#games-grid .game');
- if(!reduce&&matchMedia('(pointer:fine)').matches){cards.forEach(card=>{card.addEventListener('pointermove',e=>{if(innerWidth<700)return;const r=card.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;card.style.transform='perspective(850px) rotateX('+((.5-y)*5)+'deg) rotateY('+((x-.5)*6)+'deg) translateY(-4px)';card.style.setProperty('--mx',x*100+'%');card.style.setProperty('--my',y*100+'%')});card.addEventListener('pointerleave',()=>{card.style.transform='';});});}
+ // Card tilt is handled once by the RAF-throttled interaction layer.
 })();
 </script>
 
