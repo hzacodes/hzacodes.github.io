@@ -1086,3 +1086,46 @@ section{padding-block:clamp(48px,6vw,72px)}
 @media(max-width:480px){.wrap{width:calc(100% - 26px)}.topbar{width:calc(100% - 26px)}.section-head h2{font-size:28px}}
 
 </style>
+
+<style>
+/* HZA visual polish v2: atmospheric lighting, depth, and motion */
+:root{--hza-pointer-x:50vw;--hza-pointer-y:35vh}
+body{isolation:isolate;overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;background:radial-gradient(650px circle at var(--hza-pointer-x) var(--hza-pointer-y),#75f5a00c,transparent 65%),radial-gradient(900px circle at 90% 8%,#2d9b5b10,transparent 60%),linear-gradient(#ffffff04 1px,transparent 1px),linear-gradient(90deg,#ffffff04 1px,transparent 1px);background-size:auto,auto,48px 48px,48px 48px;mask-image:linear-gradient(to bottom,#000 0%,#000 70%,transparent 100%)}
+body:after{content:"";position:fixed;inset:0;z-index:20;pointer-events:none;opacity:.12;background:repeating-linear-gradient(0deg,transparent 0 3px,#d7ffe808 4px);mix-blend-mode:screen}
+.hza-progress{position:fixed;z-index:1000;top:0;left:0;height:2px;width:100%;transform-origin:left;background:linear-gradient(90deg,#55c879,#c4ff8b,#55c879);box-shadow:0 0 12px #a4f47b88;transform:scaleX(0)}
+.hza-cursor-glow{position:fixed;z-index:-1;pointer-events:none;width:320px;height:320px;border-radius:50%;background:radial-gradient(circle,#8affaa0b,transparent 68%);transform:translate(-50%,-50%);left:var(--hza-pointer-x);top:var(--hza-pointer-y)}
+.hero{position:relative}.hero:after{content:"";position:absolute;right:3%;top:14%;width:clamp(130px,20vw,240px);aspect-ratio:1;border:1px solid #a4f47b16;border-radius:50%;box-shadow:0 0 70px #55c8790c,inset 0 0 60px #55c87908;pointer-events:none;animation:hza-orbit 18s linear infinite}.hero:before{content:"";position:absolute;right:calc(3% + clamp(65px,10vw,120px) - 4px);top:calc(14% + clamp(65px,10vw,120px) - 4px);width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 18px var(--green);pointer-events:none;animation:hza-orbit 18s linear infinite}
+@keyframes hza-orbit{to{transform:rotate(360deg)}}
+#games-grid .game{position:relative;transform-style:preserve-3d;transition:transform .28s cubic-bezier(.2,.8,.2,1),border-color .25s,box-shadow .25s;will-change:transform;isolation:isolate}
+#games-grid .game:before{content:"";position:absolute;z-index:3;inset:0;border-radius:inherit;pointer-events:none;opacity:0;background:linear-gradient(125deg,transparent 20%,#d5ffe51b 48%,transparent 72%);transform:translateX(-100%);transition:opacity .25s}
+#games-grid .game:hover:before{opacity:1;animation:hza-sheen .8s ease}
+@keyframes hza-sheen{to{transform:translateX(100%)}}
+#games-grid .tile-art{position:relative;overflow:hidden;isolation:isolate}
+#games-grid .tile-art:before{filter:blur(2px);animation:hza-art-glow 5s ease-in-out infinite alternate}
+#games-grid .tile-art:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(125deg,#ffffff0a,transparent 35%,#0000001c 100%),repeating-linear-gradient(135deg,transparent 0 13px,#ffffff06 14px 15px);opacity:.75}
+#games-grid .tile-icon{transform:translateZ(24px);text-shadow:0 8px 30px #0009,0 0 24px var(--tile-glow);transition:transform .35s cubic-bezier(.2,.8,.2,1),filter .35s}
+#games-grid .game:hover .tile-icon{transform:translateZ(38px) scale(1.12) rotate(-5deg);filter:drop-shadow(0 0 13px var(--tile-glow))}
+@keyframes hza-art-glow{from{transform:translate(-4%,-3%) scale(.96)}to{transform:translate(5%,4%) scale(1.08)}}
+#games-grid .game:hover{box-shadow:0 18px 55px #0008,0 0 0 1px #a4f47b22,0 0 28px #55c87912}
+button,a{ -webkit-tap-highlight-color:transparent}button:focus-visible,a:focus-visible{outline:2px solid var(--green);outline-offset:4px}
+.hza-reveal{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1)}.hza-reveal.hza-visible{opacity:1;transform:translateY(0)}
+@media(max-width:700px){.hero:before,.hero:after{opacity:.35}#games-grid .game:hover{transform:none!important}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.hza-reveal{opacity:1;transform:none}#games-grid .game{transform:none!important}}
+</style>
+<script>
+(()=>{
+ const root=document.documentElement,reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const bar=document.createElement('div');bar.className='hza-progress';document.body.appendChild(bar);
+ const glow=document.createElement('div');glow.className='hza-cursor-glow';document.body.appendChild(glow);
+ let queued=false;
+ const update=()=>{const max=document.documentElement.scrollHeight-innerHeight;bar.style.transform='scaleX('+(max>0?scrollY/max:0)+')';queued=false};
+ addEventListener('scroll',()=>{if(!queued){requestAnimationFrame(update);queued=true}},{passive:true});update();
+ if(!reduce&&matchMedia('(pointer:fine)').matches){addEventListener('pointermove',e=>{root.style.setProperty('--hza-pointer-x',e.clientX+'px');root.style.setProperty('--hza-pointer-y',e.clientY+'px')},{passive:true});}
+ const revealTargets=[...document.querySelectorAll('section,.section-head,.hero-card,.contact,.footer')];
+ revealTargets.forEach((el,i)=>{if(el.closest('.game-modal,.arcade-modal'))return;el.classList.add('hza-reveal');el.style.transitionDelay=(i%4)*65+'ms'});
+ if('IntersectionObserver'in window){const io=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('hza-visible');io.unobserve(e.target)}}),{threshold:.08,rootMargin:'0px 0px -35px 0px'});revealTargets.forEach(el=>io.observe(el))}else revealTargets.forEach(el=>el.classList.add('hza-visible'));
+ const cards=document.querySelectorAll('#games-grid .game');
+ if(!reduce&&matchMedia('(pointer:fine)').matches){cards.forEach(card=>{card.addEventListener('pointermove',e=>{if(innerWidth<700)return;const r=card.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;card.style.transform='perspective(850px) rotateX('+((.5-y)*5)+'deg) rotateY('+((x-.5)*6)+'deg) translateY(-4px)';card.style.setProperty('--mx',x*100+'%');card.style.setProperty('--my',y*100+'%')});card.addEventListener('pointerleave',()=>{card.style.transform='';});});}
+})();
+</script>
