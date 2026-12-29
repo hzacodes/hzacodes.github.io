@@ -306,6 +306,55 @@ body.light .jump-item{background:#fff}
 body.light .jump-item:hover{background:#edf5ed}
 @media(max-width:650px){.jump-list{grid-template-columns:1fr}.jump-head{align-items:flex-start;flex-direction:column}.jump-subtitle{margin-top:-6px}}
 @media(prefers-reduced-motion:reduce){.jump-item{transition:none!important}}
+
+/* HZA 2.0 — immersive motion and visual polish */
+:root{--glow:rgba(164,244,123,.16)}
+::selection{background:#a4f47b;color:#071008}
+html{scroll-padding-top:110px}
+body{background-image:radial-gradient(ellipse at 50% -20%,#17332255,transparent 55%)}
+.topbar{box-shadow:0 12px 35px #0002;transition:background .3s,border-color .3s,transform .3s}
+.topbar.scrolled{background:#080d0bf2;border-color:#a4f47b26}
+.brand{transition:letter-spacing .3s}
+.brand:hover{letter-spacing:-.5px}
+.brand:before{animation:brand-orbit 5s linear infinite}
+@keyframes brand-orbit{to{transform:rotate(405deg)}}
+.hero{min-height:590px}
+.hero-copy .lead{animation:fade-up .8s .2s both}
+.hero-copy .actions{animation:fade-up .8s .34s both}
+@keyframes fade-up{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+.hero-card{overflow:hidden}
+.hero-card:before{content:"";position:absolute;inset:-1px;background:linear-gradient(115deg,transparent 20%,#a4f47b12 48%,transparent 72%);transform:translateX(-110%);animation:terminal-sheen 7s 1.5s ease-in-out infinite;pointer-events:none}
+@keyframes terminal-sheen{0%,55%{transform:translateX(-110%)}80%,100%{transform:translateX(110%)}}
+section{position:relative}
+section:before{content:"";position:absolute;top:-1px;left:0;width:clamp(55px,9vw,120px);height:1px;background:linear-gradient(90deg,var(--green),transparent);opacity:.65}
+.section-head h2{transition:letter-spacing .3s}
+section:hover .section-head h2{letter-spacing:-1.9px}
+.game,.project,.soon-card,.contact{isolation:isolate}
+.game{box-shadow:0 8px 25px #00000012}
+.game:hover{box-shadow:0 18px 45px #0005,0 0 0 1px #a4f47b12}
+.game .symbol{display:inline-grid;place-items:center;width:44px;height:44px;border:1px solid #a4f47b25;border-radius:12px;background:linear-gradient(145deg,#a4f47b12,transparent);font-size:20px}
+.game:hover .symbol{transform:translateY(-4px) rotate(-7deg) scale(1.08);box-shadow:0 8px 22px #a4f47b14}
+.game-favourite{z-index:2;transition:transform .2s,background .2s}
+.game-favourite:hover{transform:scale(1.18) rotate(8deg)}
+.btn{position:relative;overflow:hidden}
+.btn:after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 25%,#ffffff25 50%,transparent 75%);transform:translateX(-120%);transition:transform .55s}
+.btn:hover:after{transform:translateX(120%)}
+.contact{position:relative;overflow:hidden}
+.contact:after{content:"";position:absolute;width:260px;height:260px;right:-120px;top:-160px;border-radius:50%;background:#a4f47b12;filter:blur(10px);pointer-events:none;animation:contact-float 8s ease-in-out infinite alternate}
+@keyframes contact-float{to{transform:translate(-40px,100px) scale(1.25)}}
+#hza-motion-canvas{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;opacity:.65}
+.motion-orb{position:fixed;width:230px;height:230px;left:0;top:0;border-radius:50%;pointer-events:none;z-index:0;background:radial-gradient(circle,#a4f47b0b,transparent 68%);transform:translate(-50%,-50%);opacity:0;transition:opacity .3s}
+.motion-orb.active{opacity:1}
+.motion-ripple{position:absolute;border-radius:50%;pointer-events:none;width:12px;height:12px;background:#a4f47b66;transform:translate(-50%,-50%) scale(0);animation:ripple-pop .65s ease-out forwards;z-index:4}
+@keyframes ripple-pop{to{transform:translate(-50%,-50%) scale(13);opacity:0}}
+.game-launching{animation:launch-pop .48s ease}
+@keyframes launch-pop{40%{box-shadow:0 0 0 5px #a4f47b22,0 0 45px #a4f47b20}}
+.back-top{backdrop-filter:blur(12px);box-shadow:0 8px 30px #0005}
+.reveal{will-change:opacity,transform}
+.reveal.is-visible{will-change:auto}
+@media(max-width:760px){.hero{min-height:auto}.motion-orb{display:none}}
+@media(prefers-reduced-motion:reduce){#hza-motion-canvas,.motion-orb{display:none}.hero-card:before,.contact:after,.brand:before{animation:none!important}.game:hover .symbol{transform:none}}
+
 </style>
 </head>
 <body>
@@ -611,6 +660,29 @@ document.addEventListener('keydown',key);document.addEventListener('keyup',up);c
   window.hzaGlobalAward=async gameId=>{if(!sessionUser)return;const {error}=await client.rpc('award_arcade_xp',{p_game_id:gameId});if(error){feedback(error.message);return}await loadUser(sessionUser)};
  }
 })();
+</script>
+<script>
+
+/* HZA motion engine: lightweight particles, scroll reveals, pointer ambience and tactile feedback */
+(()=>{
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const fine=matchMedia('(hover:hover) and (pointer:fine)').matches;
+ const canvas=document.createElement('canvas');canvas.id='hza-motion-canvas';document.body.prepend(canvas);
+ const ctx=canvas.getContext('2d');let w=0,h=0,dpr=1,particles=[],raf=0;
+ function resize(){dpr=Math.min(devicePixelRatio||1,1.5);w=innerWidth;h=innerHeight;canvas.width=w*dpr;canvas.height=h*dpr;canvas.style.width=w+'px';canvas.style.height=h+'px';ctx.setTransform(dpr,0,0,dpr,0,0);const count=Math.min(55,Math.max(18,Math.floor(w*h/26000)));particles=Array.from({length:count},()=>({x:Math.random()*w,y:Math.random()*h,r:.7+Math.random()*1.5,vx:(Math.random()-.5)*.18,vy:-.08-Math.random()*.18,a:.12+Math.random()*.28,p:Math.random()*6.28}))}
+ function frame(){ctx.clearRect(0,0,w,h);for(const p of particles){p.x+=p.vx;p.y+=p.vy;p.p+=.012;if(p.y<-5){p.y=h+5;p.x=Math.random()*w}if(p.x<-5)p.x=w+5;if(p.x>w+5)p.x=-5;const alpha=p.a*(.7+Math.sin(p.p)*.3);ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fillStyle='rgba(164,244,123,'+alpha+')';ctx.fill()}raf=requestAnimationFrame(frame)}
+ if(!reduce){resize();frame();addEventListener('resize',resize,{passive:true})}
+ const top=document.querySelector('.topbar');function scroll(){top?.classList.toggle('scrolled',scrollY>18)}addEventListener('scroll',scroll,{passive:true});scroll();
+ const sections=[...document.querySelectorAll('section,.hero-card,.soon-card,.contact')];
+ if('IntersectionObserver'in window){const io=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('is-visible');io.unobserve(e.target)}}),{threshold:.08,rootMargin:'0px 0px -35px 0px'});sections.forEach(el=>{el.classList.add('reveal');io.observe(el)})}
+ const games=[...document.querySelectorAll('.game')];games.forEach((el,i)=>{el.style.transitionDelay=(i%6)*35+'ms';el.addEventListener('transitionend',()=>{el.style.transitionDelay=''})});
+ if(fine&&!reduce){const orb=document.createElement('div');orb.className='motion-orb';document.body.append(orb);let tx=0,ty=0,ox=0,oy=0;addEventListener('pointermove',e=>{tx=e.clientX;ty=e.clientY;orb.classList.add('active')},{passive:true});addEventListener('pointerleave',()=>orb.classList.remove('active'));function follow(){ox+=(tx-ox)*.12;oy+=(ty-oy)*.12;orb.style.transform='translate('+ox+'px,'+oy+'px) translate(-50%,-50%)';requestAnimationFrame(follow)}follow()}
+ document.addEventListener('pointerdown',e=>{if(reduce||e.button!==0)return;const target=e.target.closest('.btn,.game button,.filter-chip,.random-game,.profile-open,.sound-toggle');if(!target)return;const r=target.getBoundingClientRect(),dot=document.createElement('i');dot.className='motion-ripple';dot.style.left=(e.clientX-r.left)+'px';dot.style.top=(e.clientY-r.top)+'px';target.append(dot);setTimeout(()=>dot.remove(),700)},{passive:true});
+ document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener('click',()=>{const nav=document.querySelector('nav');nav?.classList.remove('show')}));
+ const title=document.querySelector('.hero h1');if(title&&!reduce&&fine){title.addEventListener('pointermove',e=>{const r=title.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;title.style.textShadow=(x*5)+'px '+(y*5)+'px 28px #a4f47b18'});title.addEventListener('pointerleave',()=>title.style.textShadow='')}
+ addEventListener('pagehide',()=>cancelAnimationFrame(raf),{once:true});
+})();
+
 </script>
 </body>
 </html>
