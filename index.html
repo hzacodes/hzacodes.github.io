@@ -501,6 +501,16 @@ footer{border-top:1px solid #8de9aa20}
 @media(max-width:700px){.hero{min-height:unset;padding:75px 0 60px;gap:35px}.hero h1{letter-spacing:-4px}.games{grid-template-columns:repeat(2,minmax(0,1fr))}.game{min-height:205px;padding:16px}}
 @media(max-width:460px){.games{grid-template-columns:1fr}.hero h1{font-size:56px}}
 
+
+/* Driving feel and model finish */
+.nr-world-game .nr-stage{background:linear-gradient(#9bbfd2,#405b5e)}
+.nr-world-game .nr-canvas{filter:saturate(1.12) contrast(1.04)}
+.nr-world-game .nr-mission{backdrop-filter:blur(8px)}
+.nr-world-game .nr-hud{box-shadow:0 8px 30px #0004}
+.nr-world-game .nr-speedbar i{transition:width .08s linear}
+.nr-world-game .nr-controls button{border:1px solid #9bf4c54d;background:linear-gradient(180deg,#203a2c,#0c1711);color:#dffff0;border-radius:8px;padding:10px 16px;font:700 11px "DM Mono",monospace}
+.nr-world-game .nr-controls button:active{background:#2e8053;transform:scale(.96)}
+
 </style>
 </head>
 <body>
@@ -835,8 +845,16 @@ function turboCircuit(){
   add(g,new THREE.BoxGeometry(1.45,.12,.28),black,0,.37,2.18);add(g,new THREE.BoxGeometry(1.5,.12,.3),black,0,.36,-2.17);
   const spoiler=add(g,new THREE.BoxGeometry(1.7,.07,.28),paint,0,1.08,-1.92);add(g,new THREE.BoxGeometry(.08,.22,.1),black,-.57,1,-1.91);add(g,new THREE.BoxGeometry(.08,.22,.1),black,.57,1,-1.91);
   g.userData.wheels=[];
-  for(const x of [-.91,.91])for(const z of [-1.42,1.4]){const tire=add(g,new THREE.CylinderGeometry(.4,.4,.25,32),rubber,x,.43,z);tire.rotation.z=Math.PI/2;g.userData.wheels.push(tire);const disc=add(g,new THREE.CylinderGeometry(.29,.29,.27,32),rim,x,.43,z);disc.rotation.z=Math.PI/2;const hub=add(g,new THREE.CylinderGeometry(.09,.09,.29,16),black,x,.43,z);hub.rotation.z=Math.PI/2;for(let k=0;k<10;k++){const spoke=add(g,new THREE.BoxGeometry(.035,.035,.24),rim,x,.43,z);spoke.rotation.set(k*Math.PI/5,0,0)}}
-  const under=add(g,new THREE.BoxGeometry(1.4,.03,2.8),new THREE.MeshBasicMaterial({color:color}),0,.19,0);under.material.transparent=true;under.material.opacity=.28;
+  for(const x of [-.91,.91])for(const z of [-1.42,1.4]){
+   const tire=add(g,new THREE.CylinderGeometry(.405,.405,.29,40),rubber,x,.43,z);tire.rotation.z=Math.PI/2;g.userData.wheels.push(tire);
+   const sidewall=add(g,new THREE.TorusGeometry(.29,.025,8,32),black,x>0?x+.15:x-.15,.43,z);sidewall.rotation.y=Math.PI/2;
+   const disc=add(g,new THREE.CylinderGeometry(.285,.285,.035,32),mat(0x59636b,.8,.35),x>0?x+.17:x-.17,.43,z);disc.rotation.z=Math.PI/2;
+   const rimFace=x>0?x+.19:x-.19;
+   const hub=add(g,new THREE.CylinderGeometry(.245,.245,.055,32),rim,rimFace,.43,z);hub.rotation.z=Math.PI/2;
+   for(let k=0;k<10;k++){const a=k*Math.PI/5,sp=add(g,new THREE.BoxGeometry(.045,.045,.25),rim,rimFace,.43+Math.sin(a)*.13,z+Math.cos(a)*.13);sp.rotation.x=-a}
+   const cap=add(g,new THREE.SphereGeometry(.075,14,10),black,rimFace,.43,z);
+   const caliper=add(g,new THREE.BoxGeometry(.07,.2,.11),mat(0xd34a3c,.35,.4),rimFace,.49,z+.23);
+  }  const under=add(g,new THREE.BoxGeometry(1.4,.03,2.8),new THREE.MeshBasicMaterial({color:color}),0,.19,0);under.material.transparent=true;under.material.opacity=.28;
   return g;
  }
  function roadStrip(points,width,material,parent=scene){const curve=new THREE.CatmullRomCurve3(points.map(p=>new THREE.Vector3(p[0],.03,p[1])),true,'centripetal');const verts=[],idx=[],segments=220;for(let i=0;i<=segments;i++){const p=curve.getPoint(i/segments),t=curve.getTangent(i/segments),n=new THREE.Vector3(-t.z,0,t.x).normalize();for(const side of [-1,1]){const v=p.clone().addScaledVector(n,side*width/2);verts.push(v.x,v.y,v.z)}}for(let i=0;i<segments;i++){let a=i*2;idx.push(a,a+1,a+2,a+1,a+3,a+2)}const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(verts,3));geo.setIndex(idx);geo.computeVertexNormals();return add(parent,geo,material)}
@@ -871,7 +889,57 @@ function turboCircuit(){
  function updateMission(dt){lapTime+=dt;if(mission==='speed'){if(speed*.621371>=140){missionProgress+=dt;if(missionProgress>2)complete()}else missionProgress=0;status('#nr-progress',Math.min(2,missionProgress).toFixed(1)+' / 2.0 SEC ABOVE 140 MPH');return}
   const p=player.position;const target=mission==='circuit'?gates[checkpoint%gates.length]:gates[(checkpoint*5+2)%gates.length];const dx=p.x-target.position.x,dz=p.z-target.position.z;if(Math.hypot(dx,dz)<10){checkpoint++;if(mission==='checkpoints'){target.visible=false;status('#nr-progress','GATES '+Math.min(checkpoint,8)+' / 8');if(checkpoint>=8)complete()}else{if(checkpoint%12===0){lap++;if(lap>=3){complete();return}status('#nr-progress','LAP '+(lap+1)+' / 3');toast('LAP '+(lap+1))}else status('#nr-progress','LAP '+(lap+1)+' / 3 · GATE '+(checkpoint%12+1)+'/12')}}}
  function drawMap(){mapCtx.clearRect(0,0,180,180);mapCtx.fillStyle='#08150f';mapCtx.fillRect(0,0,180,180);mapCtx.strokeStyle='#52645a';mapCtx.lineWidth=11;mapCtx.beginPath();mapCtx.ellipse(90,90,66,45,0,0,Math.PI*2);mapCtx.stroke();mapCtx.strokeStyle='#a6f6c6';mapCtx.lineWidth=1.5;mapCtx.beginPath();mapCtx.ellipse(90,90,66,45,0,0,Math.PI*2);mapCtx.stroke();mapCtx.fillStyle='#6b8d77';for(let i=0;i<12;i++){const a=i/12*Math.PI*2;mapCtx.fillRect(90+Math.cos(a)*66-1,90+Math.sin(a)*45-1,3,3)}const x=90+player.position.x/100*66,z=90+player.position.z/75*45;mapCtx.save();mapCtx.translate(x,z);mapCtx.rotate(yaw);mapCtx.fillStyle='#a7ffcb';mapCtx.beginPath();mapCtx.moveTo(0,-6);mapCtx.lineTo(-4,5);mapCtx.lineTo(4,5);mapCtx.closePath();mapCtx.fill();mapCtx.restore()}
- function frame(t){if(!running||paused)return;const dt=Math.min(.035,(t-last)/1000||.016);last=t;clock+=dt;throttle=keys.gas?1:0;brake=keys.brake?1:0;const target=throttle?260:0;speed+=(target-speed)*(throttle?1.05:.38)*dt;if(brake)speed=Math.max(0,speed-190*dt);if(keys.hand)speed=Math.max(0,speed-75*dt);speed=Math.max(0,Math.min(285,speed));const mph=speed*.621371;const steerInput=(keys.right?1:0)-(keys.left?1:0);steer+=(steerInput-steer)*Math.min(1,dt*7);const turn=steer*(.35+speed/180)*dt*(keys.hand?1.7:1);yaw+=turn;const velocity=speed/3.6;player.position.x+=Math.sin(yaw)*velocity*dt;player.position.z+=Math.cos(yaw)*velocity*dt;player.rotation.y=yaw;player.rotation.z=-steer*Math.min(.16,speed/950);player.position.y=.04+Math.sin(clock*12)*Math.min(.025,speed/10000);player.userData.wheels.forEach(w=>{w.rotation.x+=velocity*dt*1.9});camera.position.x+=(player.position.x-Math.sin(yaw)*12-camera.position.x)*dt*2.7;camera.position.z+=(player.position.z-Math.cos(yaw)*17-camera.position.z)*dt*2.7;camera.position.y+=(8+mph*.012-camera.position.y)*dt*2;camera.lookAt(player.position.x+Math.sin(yaw)*8,1.2,player.position.z+Math.cos(yaw)*8);camera.fov=60+mph*.018;camera.updateProjectionMatrix();updateMission(dt);drawMap();status('#nr-speed',String(Math.round(mph)).padStart(3,'0'));$('#nr-speed-fill').style.width=Math.min(100,mph/180*100)+'%';renderer.render(scene,camera);raf=requestAnimationFrame(frame)}
+ function frame(t){
+  if(!running||paused)return;
+  const dt=Math.min(.033,(t-last)/1000||.016);last=t;clock+=dt;
+  const throttle=keys.gas?1:0,braking=keys.brake?1:0,hand=keys.hand?1:0;
+  const mph=speed*.621371;
+  // Detect the circuit surface and the wider city streets; grass has much less grip.
+  const ex=player.position.x/78,ez=player.position.z/53,radial=Math.sqrt(ex*ex+ez*ez);
+  const onCircuit=radial>.875&&radial<1.135;
+  const nearGridX=Math.abs(player.position.x-Math.round(player.position.x/50)*50)<7;
+  const nearGridZ=Math.abs(player.position.z-Math.round(player.position.z/50)*50)<7;
+  const onRoad=onCircuit||nearGridX||nearGridZ;
+  const grip=onRoad?(hand?.58:.98):.48;
+  const maxSpeed=onRoad?285:105;
+  const engine=throttle?(onRoad?118:62):0;
+  const drag=onRoad?(.48+speed*.012):(2.5+speed*.035);
+  speed+=engine*dt;
+  speed-=drag*dt;
+  if(braking)speed-=210*dt;
+  if(hand)speed-=78*dt;
+  speed=Math.max(0,Math.min(maxSpeed,speed));
+  const steerInput=(keys.right?1:0)-(keys.left?1:0);
+  // Steering response builds with speed, while tyre grip limits the yaw rate.
+  steer+=(steerInput-steer)*Math.min(1,dt*(5+speed*.012));
+  const speedFactor=Math.min(1,speed/34);
+  const yawRate=steer*speedFactor*(.35+Math.min(speed,220)/155)*grip*(hand?1.7:1);
+  yaw+=yawRate*dt;
+  const velocity=speed/3.6;
+  const slip=hand?1.13:1;
+  player.position.x+=Math.sin(yaw)*velocity*dt*slip;
+  player.position.z+=Math.cos(yaw)*velocity*dt*slip;
+  // A soft boundary prevents driving infinitely away from the playable county.
+  player.position.x=Math.max(-205,Math.min(205,player.position.x));
+  player.position.z=Math.max(-205,Math.min(205,player.position.z));
+  player.rotation.y=yaw;
+  player.rotation.z=-steer*Math.min(.19,speed/780)*(hand?1.25:1);
+  player.rotation.x=Math.sin(clock*10)*Math.min(.018,speed/18000);
+  player.position.y=.035+Math.sin(clock*13)*Math.min(.018,speed/13000);
+  player.userData.wheels.forEach(w=>{w.rotation.x+=velocity*dt*2.4});
+  // Chase camera eases into turns and pulls back as speed rises.
+  const camDist=13+mph*.018,camHeight=7.4+mph*.013;
+  const cx=player.position.x-Math.sin(yaw)*camDist,cz=player.position.z-Math.cos(yaw)*camDist;
+  camera.position.x+=(cx-camera.position.x)*Math.min(1,dt*3.3);
+  camera.position.z+=(cz-camera.position.z)*Math.min(1,dt*3.3);
+  camera.position.y+=(camHeight-camera.position.y)*Math.min(1,dt*2.2);
+  camera.lookAt(player.position.x+Math.sin(yaw)*7,1.25,player.position.z+Math.cos(yaw)*7);
+  camera.fov=59+Math.min(8,mph*.035);camera.updateProjectionMatrix();
+  updateMission(dt);drawMap();
+  status('#nr-speed',String(Math.round(mph)).padStart(3,'0'));
+  $('#nr-speed-fill').style.width=Math.min(100,mph/180*100)+'%';
+  renderer.render(scene,camera);raf=requestAnimationFrame(frame)
+ }
  function begin(){if(!ready)return;reset();running=true;paused=false;overlay.classList.add('hidden');$('#nr-mission-hud').classList.add('visible');$('#nr-pause').textContent='Ⅱ PAUSE';last=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(frame);toast('WELCOME TO COASTLINE COUNTY')}
  function keydown(e){if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' ','a','d','A','D','w','W','s','S'].includes(e.key)){e.preventDefault();if(e.key==='ArrowLeft'||e.key.toLowerCase()==='a')keys.left=true;if(e.key==='ArrowRight'||e.key.toLowerCase()==='d')keys.right=true;if(e.key==='ArrowUp'||e.key.toLowerCase()==='w')keys.gas=true;if(e.key==='ArrowDown'||e.key.toLowerCase()==='s')keys.brake=true;if(e.key===' ')keys.hand=true}}
  function keyup(e){if(e.key==='ArrowLeft'||e.key.toLowerCase()==='a')keys.left=false;if(e.key==='ArrowRight'||e.key.toLowerCase()==='d')keys.right=false;if(e.key==='ArrowUp'||e.key.toLowerCase()==='w')keys.gas=false;if(e.key==='ArrowDown'||e.key.toLowerCase()==='s')keys.brake=false;if(e.key===' ')keys.hand=false}
