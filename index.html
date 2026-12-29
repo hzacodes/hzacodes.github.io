@@ -257,6 +257,25 @@ body.light .profile-open{background:#edf5ed;color:#244c2a}
 @media(max-width:600px){.profile-overview{grid-template-columns:repeat(2,minmax(0,1fr))}.profile-columns{grid-template-columns:1fr}.profile-hint{flex-basis:100%}}
 @media(prefers-reduced-motion:reduce){.player-panel{animation:none!important}.profile-open{transition:none!important}}
 
+
+.global-arcade{margin:22px 0 26px;padding:clamp(16px,3vw,24px);border:1px solid var(--line);border-radius:15px;background:linear-gradient(140deg,#101a13,#0a100c);position:relative;overflow:hidden}
+.global-arcade:before{content:"";position:absolute;inset:0 auto 0 0;width:2px;background:linear-gradient(transparent,var(--green),transparent);opacity:.7}
+.global-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:17px}.global-head h3{font-size:clamp(22px,4vw,30px);margin:3px 0}.global-head p{font-size:12px;color:var(--muted);max-width:530px;margin:0}
+.global-live{white-space:nowrap;font:9px "DM Mono",monospace;letter-spacing:1px;color:#a4f47b;border:1px solid #416848;border-radius:20px;padding:6px 9px}.global-live i{display:inline-block;width:6px;height:6px;border-radius:50%;background:#a4f47b;margin-right:5px;box-shadow:0 0 9px #a4f47b;animation:global-pulse 1.8s infinite}
+@keyframes global-pulse{50%{opacity:.35;box-shadow:0 0 2px #a4f47b}}
+.global-grid{display:grid;grid-template-columns:minmax(230px,.8fr) minmax(0,1.2fr);gap:12px}.global-auth,.global-rankings{min-width:0;border:1px solid var(--line);border-radius:11px;background:#0b120e;padding:15px}
+.global-auth-top,.ranking-toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px}.global-auth-top strong,.ranking-toolbar strong{font:11px "DM Mono",monospace;letter-spacing:.8px}.global-auth-top span{font-size:10px;color:var(--muted)}
+.global-note,.global-feedback{font-size:11px;color:var(--muted);line-height:1.6}.global-auth form{display:grid;gap:10px;margin-top:12px}.global-auth label{display:grid;gap:5px;font-size:11px;color:var(--muted)}.global-auth input{width:100%;border:1px solid var(--line);border-radius:7px;padding:10px;background:#101913;color:var(--text);outline:none}.global-auth input:focus{border-color:var(--green);box-shadow:0 0 0 3px #a4f47b18}
+.global-auth-actions{display:flex;flex-wrap:wrap;gap:7px}.global-auth-actions button,.global-user button,.global-refresh{border:1px solid #496f50;border-radius:7px;background:#17271b;color:#c8f7b7;padding:9px 11px;font:9px "DM Mono",monospace}.global-auth-actions button+button{background:transparent;border-color:var(--line);color:var(--muted)}
+.global-user{display:grid;gap:6px;margin-top:12px}.global-user span{font:9px "DM Mono",monospace;color:var(--muted)}.global-user strong{color:var(--green)}.global-user button{justify-self:start}
+.global-feedback{min-height:18px;margin:8px 0 0}.ranking-tabs{display:flex;gap:4px}.ranking-tab{border:1px solid var(--line);border-radius:6px;padding:6px 8px;background:transparent;color:var(--muted);font:9px "DM Mono",monospace}.ranking-tab.active{color:var(--green);border-color:#55795a}
+.global-ranking-list{display:grid;gap:6px;margin:13px 0}.ranking-row{display:grid;grid-template-columns:28px minmax(0,1fr) auto;align-items:center;gap:9px;padding:9px 10px;border:1px solid #26372b;border-radius:8px;background:#101912;animation:ranking-in .35s both}.ranking-row:nth-child(2){animation-delay:.04s}.ranking-row:nth-child(3){animation-delay:.08s}.ranking-row:nth-child(4){animation-delay:.12s}.ranking-rank{font:12px "DM Mono",monospace;color:#91a394}.ranking-name{font-size:12px;font-weight:700;overflow:hidden;text-overflow:ellipsis}.ranking-meta{font:9px "DM Mono",monospace;color:var(--muted)}.ranking-xp{font:12px "DM Mono",monospace;color:var(--green);text-align:right}.ranking-empty{padding:22px 10px;text-align:center;color:var(--muted);font-size:11px;border:1px dashed var(--line);border-radius:8px}
+@keyframes ranking-in{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+.global-refresh{background:transparent;color:var(--muted);border-color:var(--line)}.global-refresh:hover,.global-auth-actions button:hover,.global-user button:hover{border-color:var(--green);color:var(--green)}
+body.light .global-arcade{background:linear-gradient(140deg,#f3f8f3,#e9f1e9)}body.light .global-auth,body.light .global-rankings,body.light .ranking-row{background:#fff}body.light .global-auth input{background:#fff;color:#18231a}
+@media(max-width:700px){.global-grid{grid-template-columns:1fr}.global-head{flex-direction:column}.global-live{position:absolute;right:16px;top:16px}}
+@media(prefers-reduced-motion:reduce){.global-live i,.ranking-row{animation:none!important}}
+
 </style>
 </head>
 <body>
@@ -525,6 +544,40 @@ function up(){keys.left=keys.right=false}
 function pointer(e){let r=c.getBoundingClientRect();x=Math.max(14,Math.min(346,(e.clientX-r.left)*360/r.width))}
 document.addEventListener('keydown',key);document.addEventListener('keyup',up);c.addEventListener('pointermove',pointer);$('#od-start').onclick=()=>{cancelAnimationFrame(raf);x=180;rocks=[];score=0;spawn=0;last=0;run=true;step(performance.now())};draw();cleanup=()=>{run=false;cancelAnimationFrame(raf);document.removeEventListener('keydown',key);document.removeEventListener('keyup',up);c.removeEventListener('pointermove',pointer)}
 }
+
+/* Supabase shared accounts + global arcade XP rankings. Configure the two public values below after creating a project. */
+(()=>{
+ const CFG={url:'https://YOUR_PROJECT_ID.supabase.co',key:'YOUR_SUPABASE_PUBLISHABLE_KEY'};
+ const configured=!CFG.url.includes('YOUR_PROJECT_ID')&&!CFG.key.includes('YOUR_SUPABASE');
+ const $=id=>document.getElementById(id);
+ const note=$('global-config-note'),form=$('global-auth-form'),state=$('global-auth-state'),userBox=$('global-user');
+ if(!note||!form)return;
+ if(!configured){note.textContent='The global leaderboard is ready to connect. Create a Supabase project, run supabase-setup.sql, then add its Project URL and publishable key in the HZA_SUPABASE_CONFIG object near this script.';state.textContent='Setup required';return}
+ const script=document.createElement('script');script.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';script.onload=init;script.onerror=()=>{note.textContent='Could not load the account service. Check your connection and refresh.'};document.head.append(script);
+ function init(){
+  const client=window.supabase.createClient(CFG.url,CFG.key);let mode='signup',sessionUser=null;
+  note.hidden=true;form.hidden=false;
+  function feedback(t){$('global-feedback').textContent=t}
+  function authMode(){const signup=mode==='signup';$('global-auth-title').textContent=signup?'Join the arcade':'Welcome back';$('global-auth-submit').textContent=signup?'CREATE ACCOUNT':'SIGN IN';$('global-username-label').hidden=!signup;$('global-username').required=signup;$('global-auth-switch').textContent=signup?'I ALREADY HAVE AN ACCOUNT':'CREATE A NEW ACCOUNT'}
+  $('global-auth-switch').onclick=()=>{mode=mode==='signup'?'signin':'signup';authMode();feedback('')};
+  form.onsubmit=async e=>{e.preventDefault();const email=$('global-email').value.trim(),password=$('global-password').value,username=$('global-username').value.trim();if(mode==='signup'&&!/^[A-Za-z0-9_]{3,16}$/.test(username)){feedback('Username must be 3–16 letters, numbers or underscores.');return}
+   const submit=$('global-auth-submit');submit.disabled=true;feedback(mode==='signup'?'Creating your account…':'Signing in…');
+   try{let result;if(mode==='signup')result=await client.auth.signUp({email,password,options:{data:{username}}});else result=await client.auth.signInWithPassword({email,password});if(result.error)throw result.error;
+    if(mode==='signup'&&!result.data.session){feedback('Check your email to confirm your account, then sign in here.');mode='signin';authMode()}else{feedback('Signed in successfully.');await loadUser(result.data.user||result.data.session?.user)}
+   }catch(err){feedback(err.message||'Could not complete sign-in.')}finally{submit.disabled=false}
+  };
+  async function loadUser(user){sessionUser=user;if(!user){form.hidden=false;userBox.hidden=true;state.textContent='Signed out';authMode();return}
+   const {data,error}=await client.from('arcade_profiles').select('username,total_xp,games_played').eq('id',user.id).single();if(error){feedback('Account connected, but profile could not load: '+error.message);return}
+   form.hidden=true;userBox.hidden=false;state.textContent='Connected';$('global-username-display').textContent=data.username;note.hidden=true;await loadBoard();
+  }
+  async function loadBoard(){const list=$('global-ranking-list');list.innerHTML='<div class="ranking-empty">Loading global rankings…</div>';const {data,error}=await client.from('arcade_global_leaderboard').select('id,username,total_xp,games_played').order('total_xp',{ascending:false}).order('games_played',{ascending:false}).limit(10);if(error){list.innerHTML='<div class="ranking-empty">Could not load rankings: '+safe(error.message)+'</div>';return}if(!data?.length){list.innerHTML='<div class="ranking-empty">No players yet. Be the first to join.</div>';return}list.innerHTML=data.map((p,i)=>'<div class="ranking-row"><span class="ranking-rank">#'+(i+1)+'</span><span><span class="ranking-name">'+safe(p.username)+'</span><br><span class="ranking-meta">'+p.games_played+' games played</span></span><strong class="ranking-xp">'+p.total_xp+' XP</strong></div>').join('')}
+  function safe(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+  $('global-refresh').onclick=loadBoard;$('global-signout').onclick=async()=>{await client.auth.signOut();await loadUser(null);feedback('You have signed out.')};
+  client.auth.onAuthStateChange((_event,session)=>{if(session?.user&&!sessionUser)loadUser(session.user);else if(!session?.user&&sessionUser)loadUser(null)});
+  client.auth.getSession().then(({data})=>loadUser(data.session?.user||null));
+  window.hzaGlobalAward=async gameId=>{if(!sessionUser)return;const {error}=await client.rpc('award_arcade_xp',{p_game_id:gameId});if(error){feedback(error.message);return}await loadUser(sessionUser)};
+ }
+})();
 </script>
 </body>
 </html>
