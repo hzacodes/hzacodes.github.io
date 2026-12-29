@@ -813,7 +813,7 @@ function drop(col){if(done)return;let row=-1;for(let r=5;r>=0;r--)if(!cells[r*7+
 $('#cf-reset').onclick=()=>{cells=Array(42).fill(0);turn=1;done=false;$('#cf-status').textContent='Green plays first';render()};render()
 }
 
-/* Persistent local player profile, achievements, recent history and device leaderboard */
+/* Local player profile, achievements, and recent game history */
 (()=>{
  const grid=document.getElementById('games-grid');if(!grid)return;
  const cards=[...grid.querySelectorAll('.game')];
