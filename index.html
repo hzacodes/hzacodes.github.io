@@ -454,18 +454,18 @@ section.is-visible .section-head h2:after{transform:scaleX(1)}
 <footer class="wrap footer"><span>© <span id="year"></span> HZACODES</span><span>MADE ON THE INTERNET · <a href="#home">BACK TO TOP ↑</a></span></footer>
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" aria-describedby="modal-help"><div class="modal-box"><div class="modal-head"><h2 id="modal-title">Game</h2><button class="close" id="close" type="button" aria-label="Close game">✕</button></div><p class="modal-help" id="modal-help">Use the on-screen controls or the keyboard instructions shown in each game.</p><div class="play-area" id="play-area"></div></div></div>
 <script>
-const $=s=>document.querySelector(s), modal=$('#modal'), area=$('#play-area');let cleanup=()=>{};
+const $=s=>document.querySelector(s), modal=$('#modal'), area=$('#play-area');let cleanup=()=>{},arcadeWorldCleanup=()=>{};
 $('#year').textContent=new Date().getFullYear();
 $('#menu').onclick=()=>{let open=$('#nav').classList.toggle('show');$('#menu').setAttribute('aria-expanded',open);$('#menu').setAttribute('aria-label',open?'Close navigation':'Open navigation');$('#menu').textContent=open?'Close':'Menu'};
 $('#nav').querySelectorAll('a').forEach(a=>a.onclick=()=>{$('#nav').classList.remove('show');$('#menu').setAttribute('aria-expanded','false');$('#menu').setAttribute('aria-label','Open navigation');$('#menu').textContent='Menu'});
 // Project listings are coming soon, so there is no project search field yet.
 let lastGameFocus=null;
-function show(title,html){cleanup();cleanup=()=>{};lastGameFocus=document.activeElement;$('#modal-title').textContent=title;area.innerHTML=html;modal.classList.add('open');document.body.classList.add('modal-active');$('#close').focus();if(title!=='NEON RUSH')startArcadeWorld(title)}
+function show(title,html){cleanup();arcadeWorldCleanup();arcadeWorldCleanup=()=>{};cleanup=()=>{};lastGameFocus=document.activeElement;$('#modal-title').textContent=title;area.innerHTML=html;modal.classList.add('open');document.body.classList.add('modal-active');$('#close').focus();if(title!=='NEON RUSH')startArcadeWorld(title)}
 function startArcadeWorld(title){
  const host=area,canvas=document.createElement('canvas');canvas.className='arcade-world';canvas.setAttribute('aria-hidden','true');host.prepend(canvas);
  let renderer,raf=0,alive=true,scene,camera,group,resizeObs;
  const finish=()=>{alive=false;cancelAnimationFrame(raf);resizeObs?.disconnect();if(renderer){renderer.dispose();renderer.domElement.remove()}};
- cleanup=finish;
+ arcadeWorldCleanup=finish;
  const boot=()=>{
  if(!alive||!window.THREE)return;
  try{
@@ -493,7 +493,7 @@ function startArcadeWorld(title){
  };
  if(window.THREE)boot();else{let script=document.querySelector('script[data-arcade-three]');if(!script){script=document.createElement('script');script.src='https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js';script.dataset.arcadeThree='1';document.head.append(script)}script.addEventListener('load',boot,{once:true});script.addEventListener('error',()=>canvas.remove(),{once:true})}
 }
-function close(){cleanup();modal.classList.remove('open');document.body.classList.remove('modal-active');area.innerHTML='';if(lastGameFocus&&lastGameFocus.isConnected)lastGameFocus.focus()}
+function close(){cleanup();arcadeWorldCleanup();arcadeWorldCleanup=()=>{};modal.classList.remove('open');document.body.classList.remove('modal-active');area.innerHTML='';if(lastGameFocus&&lastGameFocus.isConnected)lastGameFocus.focus()}
 $('#close').onclick=close;modal.onclick=e=>{if(e.target===modal)close()};document.addEventListener('keydown',e=>{if(!modal.classList.contains('open'))return;if(e.key==='Escape'){close();return}if(e.key==='Tab'){const f=[...modal.querySelectorAll('button:not([disabled]),input:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')].filter(el=>el.offsetParent!==null);if(!f.length)return;const first=f[0],last=f[f.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}});
 document.querySelectorAll('[data-game]').forEach(b=>b.onclick=()=>launch(b.dataset.game));
 function launch(type){
