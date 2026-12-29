@@ -33,6 +33,11 @@ body.light .menu,body.light .theme-toggle{background:#fff;color:#1a5c36;border-c
 .site-theme-tools .theme-toggle{margin:0}
 .topbar .menu{display:none}
 @media(max-width:760px){.topbar{position:relative}.topbar nav{display:none;position:absolute;top:68px;left:0;right:0;padding:16px;background:var(--site-panel);border:1px solid var(--site-line);border-radius:12px;flex-direction:column;gap:14px;z-index:40}.topbar nav.show{display:flex}.topbar .menu{display:block}.topbar .theme-toggle{margin-left:auto;margin-right:9px}}
+
+/* Header controls stay visually consistent in both themes. */
+.topbar .theme-toggle{width:36px;height:36px;flex:0 0 36px;border:1px solid var(--site-line);border-radius:9px;background:var(--site-panel);color:var(--site-green);font-size:17px;cursor:pointer;transition:transform .2s,border-color .2s}
+.topbar .theme-toggle:hover{transform:rotate(18deg);border-color:var(--site-green)}
+.topbar .menu{border-color:var(--site-line);background:var(--site-panel);color:var(--site-text)}
 </style>
 </head>
 <body>
